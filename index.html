@@ -4,27 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>喜乐大抽奖</title>
-<meta name="claude:search" content="A glamorous blessing draw app for live events. Each press draws five numbers from 1 to 250 (the top number can be changed, for example to 300 or 350) with spinning reels that lock one by one, and a number can never win twice. Dark velvet stage with gold frames, spotlights, sparks and confetti, plus a board of every number and a history of every round. A second device such as a tablet can act as a remote control so both screens run the same draw. Also called a raffle, lottery picker or random number draw.">
+<meta name="claude:search" content="A glamorous blessing draw app for live events. Each press draws five numbers from 1 to 250 (the top number can be changed, for example to 300 or 350) with spinning reels that lock one by one, and a number can never win twice. Comic-poster look in mint green, navy and hot pink with bursting rays, sticker cards, sparks and confetti, plus a board of every number and a history of every round. A second device such as a tablet can act as a remote control so both screens run the same draw. Also called a raffle, lottery picker or random number draw.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,700&family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=ZCOOL+KuaiLe&family=Kalam:wght@700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,700&family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: a velvet gala stage on the left (five arched gold niches under spotlights),
-   a slim ledger on the right (250-number board + round history). Single dark theme by choice. */
+/* Layout idea: a comic-poster stage on the left (five sticker cards on a mint burst of rays),
+   a navy ledger on the right (number board + round history). Mint, navy, hot pink and white;
+   chunky rounded Chinese type, marker-pen English, hard offset shadows. Single theme by choice. */
 :root{
   color-scheme: dark;
-  --ink:#0a0511;
-  --velvet:#1b0a26;
-  --plum:#3a1249;
-  --gold:#f2c66d;
-  --gold-deep:#9c6a1c;
-  --champagne:#fdf0d2;
-  --ruby:#ea3a63;
-  --muted:#d9cbe2;
-  --line:rgba(242,198,109,.22);
-  --display:"Bodoni Moda","Didot","Bodoni MT","Noto Serif SC",serif;
+  --ink:#12133a;
+  --velvet:#1c1e58;
+  --plum:#2a2c7a;
+  --gold:#6df2b0;
+  --gold-deep:#1fae78;
+  --champagne:#ffffff;
+  --ruby:#ff4fd0;
+  --muted:#c9cdf5;
+  --line:rgba(109,242,176,.35);
+  --display:"Kalam","Patrick Hand","Comic Sans MS","Noto Sans SC",cursive;
   --num:"Anton","Impact","Haettenschweiler","Arial Narrow Bold",sans-serif;
-  --serif-cn:"Noto Serif SC","Songti SC","SimSun",serif;
+  --serif-cn:"ZCOOL KuaiLe","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
   --body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
 }
 @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
@@ -245,7 +246,115 @@ body.grand .round{color:#ffd0da}
 .reveal.grand .screen-sub{font-size:2.6cqw;text-shadow:0 0 1.5cqw rgba(255,120,150,.9)}
 .screen-foot{font-size:1.6cqw;color:var(--muted);letter-spacing:.15em}
 
+
+/* ================= poster theme: mint burst, navy, hot pink, sticker outlines ================= */
+.backdrop{background:#6df2b0}
+.backdrop::before{content:"";position:absolute;left:40%;top:46%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;
+  background:repeating-conic-gradient(from 0deg,#6df2b0 0 8deg,#4fdc9c 8deg 13deg,#6df2b0 13deg 21deg,#ffffff 21deg 23deg,#6df2b0 23deg 30deg,#12133a 30deg 31.2deg,#6df2b0 31.2deg 38deg,#ff4fd0 38deg 39.2deg,#4fdc9c 39.2deg 45deg);
+  animation:rays 120s linear infinite}
+body.drawing .backdrop::before{animation-duration:14s}
+body.celebrate .backdrop::before{animation-duration:8s}
+.beam{display:none}
+.vignette{background:radial-gradient(circle,rgba(18,19,58,.5) 1.3px,transparent 1.7px) 0 0/11px 11px;
+  -webkit-mask-image:radial-gradient(ellipse at 40% 46%,transparent 30%,#000 95%);mask-image:radial-gradient(ellipse at 40% 46%,transparent 30%,#000 95%)}
+.flash{background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#fff,rgba(255,255,255,.75) 30%,transparent 65%)}
+
+.masthead{position:relative;padding:22px 64px 26px;gap:8px;transform:rotate(-1.2deg)}
+.masthead::before{content:"";position:absolute;inset:-6px -10px;z-index:-1;background:#12133a;clip-path:polygon(100.0% 50.0%,94.4% 59.4%,95.7% 70.3%,86.8% 76.8%,83.5% 87.2%,72.4% 88.8%,65.5% 97.6%,54.5% 92.5%,44.8% 99.7%,36.0% 93.1%,25.0% 93.3%,20.8% 82.5%,9.5% 79.4%,10.3% 67.7%,1.1% 60.4%,5.5% 50.0%,1.1% 39.6%,10.0% 32.2%,9.5% 20.6%,19.4% 16.0%,25.0% 6.7%,35.9% 6.5%,44.8% 0.3%,54.7% 5.1%,65.5% 2.4%,71.6% 12.5%,83.5% 12.8%,85.8% 24.0%,95.7% 29.7%,93.8% 40.7%);filter:none}
+.eyebrow{font-size:clamp(15px,1.7vw,24px);letter-spacing:.04em;margin:0;text-transform:none;color:var(--gold)}
+.eyebrow::before,.eyebrow::after{width:clamp(18px,3vw,44px);height:3px;border-radius:3px;background:var(--ruby)}
+.eyebrow::after{margin:0}
+h1{font-weight:400;letter-spacing:.06em;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;
+  text-shadow:.06em .06em 0 var(--ruby),-.03em -.03em 0 var(--gold)}
+.round{font-weight:400;letter-spacing:.14em;margin-right:0;color:#fff}
+.round b{font-family:var(--num);font-weight:400;color:var(--gold)}
+.round .en{display:table;margin:.4em auto 0;padding:.1em .8em;border-radius:.35em;background:var(--ruby);color:#12133a;letter-spacing:.03em;text-transform:none;font-size:.78em;transform:rotate(1.2deg)}
+
+.slot{background:#fff;padding:6px;border-radius:30px;box-shadow:8px 9px 0 #12133a;animation:none}
+.slot:nth-child(odd){rotate:-1.6deg}
+.slot:nth-child(even){rotate:1.4deg}
+.slot-in{border-radius:25px;box-shadow:none;
+  background:radial-gradient(circle,rgba(109,242,176,.16) 1.3px,transparent 1.7px) 0 0/12px 12px,#12133a}
+.slot-in::before{background:linear-gradient(180deg,#12133a,transparent 24%,transparent 76%,#12133a)}
+.slot-in::after{background:linear-gradient(105deg,transparent 42%,rgba(109,242,176,.6) 50%,transparent 58%)}
+.ord{font-style:normal;font-size:10cqi;letter-spacing:.02em;opacity:1}
+.num{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;text-shadow:.07em .07em 0 var(--ruby);margin-top:12cqi}
+.slot.empty .num{color:var(--gold);text-shadow:none;opacity:.4}
+.slot.spinning{background:var(--ruby);box-shadow:8px 9px 0 #12133a;animation:wob .28s ease-in-out infinite alternate}
+@keyframes wob{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+.slot.locked{background:#fff;box-shadow:9px 10px 0 var(--ruby),9px 10px 0 4px #12133a;transform:translateY(-8px) scale(1.03)}
+.slot.locked .slot-in{background:radial-gradient(circle,rgba(255,79,208,.22) 1.3px,transparent 1.7px) 0 0/12px 12px,#1c1e58}
+.slot.locked .num{filter:none}
+.ring{border:6px solid #fff}
+
+.go{font-weight:400;color:#12133a;background:var(--ruby);box-shadow:0 0 0 5px #fff,8px 10px 0 5px #12133a;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-1deg)}}
+.go::after{background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%)}
+.go small{letter-spacing:.12em;text-indent:.12em;font-size:.5em}
+.go:disabled{filter:saturate(.35) brightness(.85)}
+.hint{color:#12133a;font-weight:700;letter-spacing:.04em;background:#fff;padding:5px 16px;border-radius:999px;box-shadow:4px 4px 0 #12133a}
+kbd{border:2px solid #12133a;color:#12133a;background:var(--gold);font-weight:700}
+
+.ledger{background:#12133a;border:4px solid #fff;box-shadow:9px 9px 0 var(--ruby);backdrop-filter:none}
+.stat{background:#1c1e58;border:0}
+.stat b{font-family:var(--num);font-weight:400;letter-spacing:.03em}
+.ledger h2{font-weight:400;font-size:16px;color:#fff}
+.ledger h2::after{height:3px;border-radius:3px;background:linear-gradient(90deg,var(--ruby),transparent)}
+.cell{background:#1c1e58;color:#c9cdf5}
+.cell.hit{background:var(--gold);color:#12133a}
+.cell.fresh{background:var(--ruby);color:#fff;box-shadow:0 0 10px rgba(255,79,208,.9)}
+.row{background:#1c1e58;border:2px solid transparent}
+.row:first-child{border-color:var(--ruby)}
+.tool{border:2px solid var(--gold);background:transparent;color:#fff;border-radius:999px}
+.tool:hover{background:var(--gold);color:#12133a;border-color:var(--gold)}
+.tool.danger{border-color:var(--ruby)}
+.tool.danger:hover{background:var(--ruby);color:#12133a;border-color:var(--ruby)}
+.tool.live{border-color:var(--gold);background:rgba(109,242,176,.18);color:#fff}
+.range input{background:#1c1e58;border:2px solid var(--gold);font-family:var(--num);font-weight:400;font-size:20px}
+dialog{background:#12133a;border:4px solid #fff;box-shadow:10px 10px 0 var(--ruby);border-radius:24px}
+dialog::backdrop{background:rgba(18,19,58,.7)}
+dialog h3{font-weight:400}
+.netstate{background:#1c1e58;border:0}
+.toast{background:var(--ruby);color:#12133a;box-shadow:4px 4px 0 #12133a;font-size:15px}
+
+.reveal{background:#6df2b0}
+.reveal::before{-webkit-mask-image:none;mask-image:none;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;animation-duration:40s;
+  background:repeating-conic-gradient(from 0deg,#6df2b0 0 8deg,#4fdc9c 8deg 13deg,#6df2b0 13deg 20deg,#ffffff 20deg 22.5deg,#6df2b0 22.5deg 30deg,#ff4fd0 30deg 32deg,#4fdc9c 32deg 40deg)}
+.reveal::after{inset:-1.5%;background:radial-gradient(circle,rgba(109,242,176,.14) 1.5px,transparent 2px) 0 0/14px 14px,#12133a;clip-path:polygon(99.5% 50.0%,95.8% 56.0%,97.8% 62.7%,93.1% 67.7%,92.9% 74.5%,86.0% 77.4%,85.0% 84.6%,78.5% 86.8%,74.8% 92.4%,67.5% 91.8%,62.8% 97.3%,56.0% 95.3%,50.0% 99.0%,43.9% 96.0%,37.2% 97.3%,32.5% 91.9%,25.3% 92.4%,21.4% 86.9%,15.0% 84.6%,13.5% 77.7%,7.1% 74.5%,6.7% 67.7%,2.2% 62.7%,3.6% 56.0%,0.5% 50.0%,4.4% 44.1%,2.2% 37.3%,8.4% 33.0%,7.1% 25.5%,12.9% 21.8%,15.0% 15.4%,21.7% 13.5%,25.2% 7.6%,32.6% 8.4%,37.2% 2.7%,44.2% 6.2%,50.0% 1.0%,56.0% 5.3%,62.8% 2.7%,67.6% 7.9%,74.8% 7.6%,77.2% 15.0%,85.0% 15.4%,87.2% 21.7%,92.9% 25.5%,91.5% 33.0%,97.8% 37.3%,95.9% 44.0%);animation:splat 2.6s ease-in-out infinite}
+@keyframes splat{0%,100%{transform:scale(1) rotate(0deg);opacity:1}50%{transform:scale(1.025) rotate(.6deg);opacity:1}}
+.screen-head{font-weight:400;color:#fff;text-shadow:.07em .07em 0 var(--ruby);-webkit-text-stroke:.55cqw #12133a;paint-order:stroke fill}
+.screen-head::before,.screen-head::after{height:4px;border-radius:4px;background:var(--gold)}
+.screen-sub{letter-spacing:.05em;margin:0;text-transform:none;font-size:2.5cqw;padding:.05em 1em;border-radius:.4em;background:var(--ruby);color:#12133a;transform:rotate(-1.2deg)}
+.big span{background:linear-gradient(110deg,transparent 43%,#6df2b0 50%,transparent 57%) 160% 0/260% 100% no-repeat,linear-gradient(#fff,#fff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(.55cqw .55cqw 0 #ff4fd0)}
+.screen-foot{color:#fff;background:#12133a;padding:.35cqw 1.6cqw;border-radius:999px}
+.reveal.grand{background:#ff4fd0}
+.reveal.grand::before{animation-duration:12s;
+  background:repeating-conic-gradient(from 0deg,#ff4fd0 0 8deg,#ff7fe0 8deg 13deg,#ff4fd0 13deg 20deg,#ffffff 20deg 23deg,#ff4fd0 23deg 30deg,#6df2b0 30deg 33deg,#ff7fe0 33deg 40deg)}
+.reveal.grand::after{animation-duration:1s;background:radial-gradient(circle,rgba(255,79,208,.2) 1.5px,transparent 2px) 0 0/14px 14px,#12133a}
+.reveal.grand .screen-head{color:var(--gold);text-shadow:.07em .07em 0 var(--ruby)}
+.reveal.grand .screen-sub{font-size:3cqw;background:var(--gold);text-shadow:none}
+.reveal.grand .big span{filter:drop-shadow(.55cqw .55cqw 0 #6df2b0);background:linear-gradient(110deg,transparent 43%,#ff4fd0 50%,transparent 57%) 160% 0/260% 100% no-repeat,linear-gradient(#fff,#fff);-webkit-background-clip:text;background-clip:text}
+
+body.grand .backdrop{background:#ff4fd0}
+body.grand .backdrop::before{background:repeating-conic-gradient(from 0deg,#ff4fd0 0 8deg,#ff7fe0 8deg 13deg,#ff4fd0 13deg 21deg,#ffffff 21deg 23deg,#ff4fd0 23deg 30deg,#12133a 30deg 31.2deg,#ff4fd0 31.2deg 38deg,#6df2b0 38deg 40deg,#ff7fe0 40deg 45deg)}
+body.grand.drawing .backdrop::before{animation-duration:7s}
+body.grand .slot{background:#fff}
+body.grand .slot.spinning{background:var(--gold);box-shadow:8px 9px 0 #12133a;animation-duration:.16s}
+body.grand .slot.locked{box-shadow:10px 11px 0 var(--gold),10px 11px 0 5px #12133a;transform:translateY(-10px) scale(1.05)}
+body.grand .num{text-shadow:.07em .07em 0 var(--gold)}
+body.grand .round{color:#fff}
+body.grand .go{background:var(--gold)}
+.intro{background:radial-gradient(circle,rgba(109,242,176,.14) 1.5px,transparent 2px) 0 0/14px 14px,#12133a}
+.intro-k{font-weight:400;letter-spacing:.2em;margin-right:0}
+.intro-t{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;text-shadow:.06em .06em 0 var(--ruby),-.03em -.03em 0 var(--gold)}
+.intro-t.cn{font-weight:400}
+.intro-e{display:table;margin:0 auto;padding:.1em .9em;border-radius:.35em;background:var(--ruby);color:#12133a;text-shadow:none;letter-spacing:.06em;transform:rotate(-1.5deg)}
+@keyframes slam{0%{transform:scale(4.5) rotate(-8deg);opacity:0}35%{opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes pop{0%{transform:scale(2.6) rotate(-8deg)}60%{transform:scale(.94) rotate(2deg)}100%{transform:scale(1)}}
+
 @media (prefers-reduced-motion:reduce){
+  .backdrop::before,.slot.spinning,.reveal::after{animation:none}
   .beam,.go,.go::after,.slot.spinning{animation:none}
   .slot.locked .num{animation-duration:.2s}
   .reveal::before,.reveal::after,.reveal.on .big span,.reveal.grand.on .big span{animation:none}
@@ -523,9 +632,9 @@ function resize(){ DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H =
 addEventListener('resize', resize); resize();
 const dust = Array.from({ length: reduced ? 24 : 70 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 2.4, s: .004 + Math.random() * .016, ph: Math.random() * 6.28, d: (Math.random() - .5) * .01 }));
 let sparks = [], confetti = [];
-const GOLDS = ['#fff6d8', '#f2c66d', '#ffd98a', '#fdf0d2', '#e0a640'];
-const PARTY = ['#f2c66d', '#fdf0d2', '#ea3a63', '#ffffff', '#c98f2d', '#ff9db4'];
-const FIRE = [GOLDS, ['#ff7d9b', '#ea3a63', '#ffd0da', '#ffffff'], ['#ffffff', '#fdf0d2', '#ffe9a8'], ['#ffb347', '#ffd98a', '#ff7d9b']];
+const GOLDS = ['#ffffff', '#ff4fd0', '#12133a', '#ffe14d', '#ffffff'];
+const PARTY = ['#ff4fd0', '#ffffff', '#12133a', '#ffe14d', '#6df2b0', '#9b7bff'];
+const FIRE = [GOLDS, ['#ff4fd0', '#ff9be6', '#ffffff'], ['#ffffff', '#ffe14d', '#ffffff'], ['#6df2b0', '#ffffff', '#ffe14d'], ['#9b7bff', '#ff4fd0', '#ffffff']];
 function burst(x, y, n, power, pal){
   if (reduced) return; pal = pal || GOLDS;
   for (let i = 0; i < n; i++){
@@ -559,11 +668,11 @@ function ambient(dt){              // keeps the held big screen alive for as lon
 }
 function drawFx(dt, now){
   cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H);
-  cx.globalCompositeOperation = 'lighter';
+  cx.globalCompositeOperation = 'source-over';
   for (const d of dust){
     d.y -= d.s * dt; d.x += d.d * dt; if (d.y < -.03){ d.y = 1.03; d.x = Math.random(); }
     const a = .18 + .22 * Math.sin(now / 900 + d.ph);
-    cx.globalAlpha = Math.max(0, a); cx.fillStyle = '#f2c66d';
+    cx.globalAlpha = Math.max(0, a); cx.fillStyle = '#ffffff';
     cx.beginPath(); cx.arc(d.x * W, d.y * H, d.r, 0, 6.283); cx.fill();
   }
   for (const s of sparks){
@@ -710,8 +819,8 @@ function stepSlots(dt, now){
 }
 let prev = performance.now();
 function frame(now){
-  const dt = Math.min(.05, (now - prev) / 1000); prev = now;
-  stepSlots(dt, now); ambient(dt); drawFx(dt, now);
+  const real = Math.min(.25, (now - prev) / 1000), dt = Math.min(.05, real); prev = now;
+  stepSlots(real, now); ambient(dt); drawFx(dt, now);   // reels follow real time, so a slow computer cannot stretch the reveal
   requestAnimationFrame(frame);
 }
 
