@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A glamorous blessing draw app for live events. Each press draws five numbers from 1 to 250 (the top number can be changed, for example to 300 or 350) with spinning reels that lock one by one, and a number can never win twice. Comic-poster look in mint green, navy and hot pink with bursting rays, sticker cards, sparks and confetti, plus a board of every number and a history of every round. A second device such as a tablet can act as a remote control so both screens run the same draw. Also called a raffle, lottery picker or random number draw.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=ZCOOL+KuaiLe&family=Kalam:wght@700&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,700&family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=ZCOOL+KuaiLe&family=Kalam:wght@700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: a comic-poster stage on the left (five sticker cards on a mint burst of rays),
    a navy ledger on the right (number board + round history). Mint, navy, hot pink and white;
@@ -150,7 +150,7 @@ kbd{font-family:var(--body);font-size:12px;border:1px solid var(--line);border-r
 .ledger h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 .board{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
 @media (min-width:1000px){.ledger{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--gold-deep) transparent}}
-@media (min-width:1000px) and (max-height:900px){.board{grid-template-columns:repeat(14,1fr)}.cell{font-size:10px;aspect-ratio:1.1}}
+@media (min-width:1000px) and (max-height:900px){.board{grid-template-columns:repeat(13,minmax(0,1fr))}.cell{font-size:9.5px;aspect-ratio:1.15}.ledger{overflow-x:hidden}}
 .cell{aspect-ratio:1.25;display:grid;place-items:center;border-radius:4px;font-family:var(--body);font-weight:500;font-size:11px;font-variant-numeric:tabular-nums;
   color:rgba(225,212,235,.78);background:rgba(10,5,17,.5);transition:background .4s,color .4s,box-shadow .4s}
 .cell.hit{color:#2a1403;font-weight:700;background:linear-gradient(180deg,#e7c98a,#a87a2c)}
@@ -360,7 +360,122 @@ body.ready .slots{opacity:0;transform:scale(.8);pointer-events:none;transition:o
 body.ready .go{translate:0 calc(var(--lift,0px) * -1);scale:var(--grow,2.4)}
 body.ready .hint{visibility:hidden}
 
+/* ================= motion upgrade: live ray canvas, rolling reels, comic impacts, splat wipe ================= */
+:root{--splat:polygon(98.8% 50.0%,87.2% 56.9%,94.9% 67.4%,82.0% 69.8%,84.6% 81.6%,73.9% 81.7%,72.3% 94.7%,60.0% 85.3%,54.5% 98.5%,46.4% 88.9%,37.7% 93.3%,33.0% 84.1%,22.4% 86.6%,21.8% 75.7%,10.2% 74.6%,13.3% 64.2%,4.0% 58.6%,13.5% 50.0%,3.4% 41.3%,15.5% 36.6%,10.3% 25.4%,20.6% 23.2%,22.2% 13.1%,33.2% 16.3%,36.7% 3.4%,46.3% 10.3%,54.2% 4.5%,60.4% 13.3%,70.7% 8.5%,72.0% 20.9%,84.3% 18.7%,80.9% 30.9%,94.8% 32.7%,86.2% 43.2%);--kapow:polygon(98.9% 50.0%,82.3% 58.7%,92.8% 74.7%,74.3% 74.3%,74.8% 92.9%,59.3% 84.9%,50.0% 95.0%,40.6% 85.0%,26.6% 90.5%,25.0% 75.0%,8.7% 73.9%,16.0% 59.1%,1.0% 50.0%,17.2% 41.2%,7.1% 25.2%,24.4% 24.4%,25.0% 6.8%,40.7% 15.2%,50.0% 2.0%,58.7% 17.5%,74.1% 8.3%,75.9% 24.1%,92.2% 25.6%,82.2% 41.4%)}
+.backdrop::before,.reveal::before{content:none}
+.backdrop canvas{position:absolute;inset:0;width:100%;height:100%}
+#bg2{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+#bg2.on{opacity:1;visibility:visible}
+.wipe{position:fixed;inset:0;z-index:3;display:none;pointer-events:none}
+.reveal,.reveal.grand{background:transparent}
+
+/* title: letters ride a wave, the badge breathes */
+.masthead{z-index:2}
+.masthead::before{animation:badge 5s ease-in-out infinite}
+@keyframes badge{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.03,1.05) rotate(1.1deg)}}
+.ch{display:inline-block;animation:chwave 4.2s calc(var(--c) * .13s) cubic-bezier(.3,0,.3,1) infinite}
+@keyframes chwave{0%,26%,100%{transform:none}8%{transform:translateY(-.2em) rotate(-5deg) scale(1.08)}16%{transform:translateY(.04em) scale(1.06,.93)}21%{transform:translateY(-.03em)}}
+body.drawing .ch{animation-duration:1.5s}
+.roundin{animation:roundin .6s cubic-bezier(.2,1.7,.3,1)}
+@keyframes roundin{from{transform:scale(1.7) rotate(-4deg);opacity:0}}
+
+/* the big button: a spinning comic badge and pulses behind it */
+.gowrap{position:relative;z-index:1;display:grid;place-items:center;transition:translate .75s cubic-bezier(.3,1.3,.4,1),scale .75s cubic-bezier(.3,1.3,.4,1)}
+.go{transition:transform .15s,box-shadow .3s,filter .3s}
+body.ready .go{translate:none;scale:none}
+body.ready .gowrap{translate:0 calc(var(--lift,0px) * -1);scale:var(--grow,2.4)}
+.goburst,.gopulse{position:absolute;pointer-events:none;opacity:0}
+.goburst{inset:-52% -17%;background:#12133a;clip-path:var(--splat);transition:opacity .25s,scale .5s cubic-bezier(.3,1.6,.4,1);scale:.4}
+.goburst::before{content:"";position:absolute;inset:5% 3%;background:#fff;clip-path:var(--splat)}
+body.ready .goburst{opacity:1;scale:1;animation:badge2 2.4s ease-in-out infinite}
+@keyframes badge2{0%,100%{transform:rotate(-1.6deg) scale(1)}50%{transform:rotate(1.6deg) scale(1.05,1.08)}}
+.gopulse{inset:-6px;border-radius:999px;border:3px solid var(--ruby)}
+body.ready .gopulse{animation:gopulse 2.2s ease-out infinite}
+body.ready .gopulse+.gopulse{animation-delay:1.1s}
+body.grand .gopulse{border-color:var(--gold)}
+@keyframes gopulse{0%{opacity:0;transform:scale(1)}25%{opacity:.9}100%{opacity:0;transform:scale(1.35,1.9)}}
+
+/* cards */
+.slots{position:relative;transition:opacity .2s}
+body.ready .slots{transform:none;transition:opacity .25s}
+.slot{z-index:1;transition:box-shadow .5s,transform .5s,scale .7s cubic-bezier(.25,1.4,.4,1),filter .5s}
+.reel{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;perspective:95cqi}
+.reel .num{grid-area:1/1}
+.nxt{opacity:0}
+.slots.focus .slot:not(.hot):not(.locked){filter:brightness(.62) saturate(.7);scale:.95}
+.slots.focus .slot.hot{scale:1.15;z-index:3}
+.slot.hot{background:#fff !important}
+.slot.hot .slot-in{background:radial-gradient(circle at 50% 50%,rgba(255,79,208,.5),transparent 62%),radial-gradient(circle,rgba(109,242,176,.2) 1.3px,transparent 1.7px) 0 0/12px 12px,#12133a}
+body.grand .slot.hot .slot-in{background:radial-gradient(circle at 50% 50%,rgba(109,242,176,.42),transparent 62%),radial-gradient(circle,rgba(255,79,208,.24) 1.3px,transparent 1.7px) 0 0/12px 12px,#12133a}
+.slot.locked .num{animation:punch .62s cubic-bezier(.3,.7,.3,1) both}
+@keyframes punch{0%{transform:scale(1)}22%{transform:scale(1.55) rotate(-6deg)}48%{transform:scale(.9) rotate(3deg)}70%{transform:scale(1.07) rotate(-1deg)}100%{transform:none}}
+.slot.locked .slot-in::after{animation:sheenloop 3.4s .1s ease-in-out infinite}
+@keyframes sheenloop{0%{transform:translateX(-80%)}32%,100%{transform:translateX(80%)}}
+.kapow{position:absolute;z-index:0;pointer-events:none;background:#12133a;clip-path:var(--kapow);transform:translate(-50%,-50%) scale(0)}
+.kapow::before,.kapow::after{content:"";position:absolute;clip-path:var(--kapow)}
+.kapow::before{inset:3%;background:var(--ruby)}
+.kapow::after{inset:11%;background:#fff}
+body.grand .kapow::before{background:var(--gold)}
+.kapow.on{animation:kapow .5s cubic-bezier(.2,1.5,.35,1) both,kaidle 2.2s .5s ease-in-out infinite}
+@keyframes kapow{0%{transform:translate(-50%,-50%) scale(.2) rotate(-25deg)}55%{transform:translate(-50%,-50%) scale(1.22) rotate(5deg)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes kaidle{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05) rotate(2.5deg)}}
+
+/* ledger: the reels scan the board, winners fly into it */
+.cell.scan{background:var(--ruby);color:#12133a;transition:none}
+.chip{position:fixed;left:0;top:0;z-index:5;pointer-events:none;width:76px;height:76px;margin:-38px 0 0 -38px;display:grid;place-items:center;border-radius:50%;background:var(--ruby);border:4px solid #fff;box-shadow:4px 5px 0 #12133a;color:#fff;font:400 32px var(--num)}
+.row.new{animation:rowin .6s cubic-bezier(.2,1.5,.3,1)}
+@keyframes rowin{from{transform:translateX(60px) scale(.9);opacity:0}}
+.stat b.bump{animation:bump .6s cubic-bezier(.2,1.8,.3,1)}
+@keyframes bump{from{transform:scale(1.7);transform-origin:0 60%}}
+
+@media (min-width:1000px){.ledger>.tools{position:sticky;bottom:-18px;z-index:2;margin:auto 0 -18px;padding:10px 0 18px;background:#12133a}}
+
+/* big screen: each number slams in on its own burst, then keeps hopping */
+.bn{position:relative;flex:0 0 29.5cqw;font-family:var(--num);font-weight:400;font-size:17.2cqw;line-height:1.1;letter-spacing:.01em}
+.big .bn span{display:block;flex:none;position:relative}
+.bn i{position:absolute;inset:-1% 3%;background:#2f328c;clip-path:var(--kapow)}
+.reveal.grand .bn i{background:#7a2391}
+.reveal.on .big .bn span,.reveal.grand.on .big .bn span{animation:slamin .62s var(--d) both,shimmer 3s calc(var(--d) + .9s) linear infinite}
+.reveal.on .bn i{animation:kapin .5s calc(var(--d) + .22s) cubic-bezier(.2,1.5,.35,1) both,kawob 3s calc(var(--d) + .8s) ease-in-out infinite}
+.reveal.on .bn{animation:floaty 3.4s calc(var(--i) * -.68s) ease-in-out infinite,hop 4.6s calc(var(--e) + var(--i) * .13s) infinite}
+.reveal.grand.on .bn{animation:floaty 2.6s calc(var(--i) * -.52s) ease-in-out infinite,hop 2.9s calc(var(--e) + var(--i) * .11s) infinite}
+@keyframes slamin{0%{opacity:0;transform:scale(4) rotate(-14deg)}18%{opacity:1}42%{transform:scale(.86) rotate(3deg)}62%{transform:scale(1.1) rotate(-1.5deg)}100%{opacity:1;transform:none}}
+@keyframes kapin{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.2) rotate(6deg)}100%{transform:none}}
+@keyframes kawob{0%,100%{transform:none}50%{transform:scale(1.05) rotate(2deg)}}
+@keyframes hop{0%,22%,100%{transform:none}4%{transform:scale(1.07,.9)}10%{transform:translateY(-1.7cqw) scale(.96,1.06) rotate(-2deg)}16%{transform:scale(1.06,.93)}19%{transform:scale(.98,1.02)}}
+.reveal.on .screen-head{animation:headin .7s .3s cubic-bezier(.2,1.5,.35,1) both}
+@keyframes headin{from{transform:translateY(-14cqw) rotate(-6deg)}}
+.reveal.on .screen-sub{animation:subin .6s .5s cubic-bezier(.2,1.6,.35,1) both}
+@keyframes subin{from{transform:scaleX(0) rotate(-1.2deg)}to{transform:rotate(-1.2deg)}}
+.reveal::after{z-index:0}
+.reveal canvas#fx{z-index:1}      /* on the big screen every effect plays behind the numbers, so they stay crisp */
+.reveal .screen{z-index:2}
+
+.screen-head,.reveal.grand .screen-head{color:#fff;letter-spacing:.14em;margin-right:0}
+.screen-head::after{margin-left:0}
+.reveal.grand .screen-head{font-size:4cqw}
+.reveal.grand .screen-sub{font-size:2.6cqw}
+
+/* grand prize announcement */
+.intro{background:radial-gradient(circle,rgba(109,242,176,.14) 1.5px,transparent 2px) 0 0/14px 14px;transition:opacity .4s,visibility .4s,transform .4s cubic-bezier(.6,0,.9,.4)}
+.intro.out{transform:scale(2.6)}
+.intro>div{position:relative}
+.intro-t.cn{animation:none;position:relative}
+.intro-t.cn span{display:inline-block;animation:charslam .5s calc(var(--c) * .27s) both,charbob 1.5s calc(1.4s + var(--c) * .11s) ease-in-out infinite}
+@keyframes charslam{0%{transform:scale(6) rotate(24deg);opacity:0}30%{opacity:1}50%{transform:scale(.85) rotate(-4deg)}72%{transform:scale(1.1) rotate(2deg)}100%{opacity:1;transform:none}}
+@keyframes charbob{50%{transform:translateY(-.09em) rotate(-3deg) scale(1.05)}}
+.intro-e{position:relative;animation:ribbon .55s 1.3s cubic-bezier(.2,1.6,.35,1) both}
+@keyframes ribbon{from{transform:scaleX(0) rotate(-1.5deg)}to{transform:rotate(-1.5deg)}}
+.intro-k{position:relative}
+.dial+.intro-t{animation-duration:.5s;position:relative}
+.dial{position:absolute;left:50%;top:54%;width:min(74vh,52vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:conic-gradient(var(--ruby) var(--a),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(closest-side,transparent 88%,#000 89%);mask:radial-gradient(closest-side,transparent 88%,#000 89%);animation:dial 1s linear both}
+@keyframes dial{from{--a:0deg}to{--a:360deg}}
+
 @media (prefers-reduced-motion:reduce){
+  .masthead::before,.ch,.goburst,.gopulse,.kapow.on,.bn,.bn i,.screen-head,.screen-sub{animation:none !important}
+  .kapow.on{transform:translate(-50%,-50%)}
+  .reveal.on .big .bn span{animation:none !important}
   .backdrop::before,.slot.spinning,.reveal::after{animation:none}
   .beam,.go,.go::after,.slot.spinning{animation:none}
   .slot.locked .num{animation-duration:.2s}
@@ -370,9 +485,11 @@ body.ready .hint{visibility:hidden}
 </head>
 <body>
 <div class="backdrop" aria-hidden="true">
-  <div class="beam"></div><div class="beam"></div><div class="beam"></div><div class="beam"></div>
+  <canvas id="bg"></canvas>
   <div class="vignette"></div>
 </div>
+<div class="wipe" id="wipe1" aria-hidden="true"></div><div class="wipe" id="wipe2" aria-hidden="true"></div>
+<canvas id="bg2" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="flash" id="flash" aria-hidden="true"></div>
 
@@ -386,8 +503,9 @@ body.ready .hint{visibility:hidden}
 
     <section class="slots" id="slots" aria-live="polite" aria-label="本轮中奖号码"></section>
 
-    <div class="controls">
-      <button class="go" id="go" type="button">开始抽奖<small>START</small></button>
+    <div class="controls" id="controls">
+      <div class="gowrap"><i class="goburst" aria-hidden="true"></i><i class="gopulse" aria-hidden="true"></i><i class="gopulse" aria-hidden="true"></i>
+        <button class="go" id="go" type="button">开始抽奖<small>START</small></button></div>
       <div class="hint" id="hint"></div>
     </div>
   </main>
@@ -489,10 +607,12 @@ const slotsEl = $('slots'), boardEl = $('board'), slots = [];
 for (let i = 0; i < K; i++){
   const el = document.createElement('div');
   el.className = 'slot empty';
-  el.innerHTML = '<div class="slot-in"><span class="num">?</span><span class="ord">No. ' + (i + 1) + '</span></div><div class="ring"></div>';
+  el.innerHTML = '<div class="slot-in"><div class="reel"><span class="num">?</span><span class="num nxt" aria-hidden="true"></span></div><span class="ord">No. ' + (i + 1) + '</span></div><div class="ring"></div>';
   slotsEl.appendChild(el);
-  slots.push({ el, num: el.querySelector('.num'), mode: 'idle', p: 0, speed: 0, final: 0, lockAt: 0 });
+  slots.push({ el, reel: el.querySelector('.reel'), num: el.querySelector('.num'), nxt: el.querySelector('.nxt'), mode: 'idle', p: 0, speed: 0, final: 0, lockAt: 0 });
 }
+slots.forEach(s => { s.kapow = document.createElement('i'); s.kapow.className = 'kapow'; s.kapow.setAttribute('aria-hidden', 'true'); slotsEl.appendChild(s.kapow); });   // after the cards, so nth-child tilts stay put
+function restReel(s){ s.reel.style.filter = ''; for (const n of [s.num, s.nxt]) n.style.transform = n.style.opacity = ''; s.nxt.textContent = ''; if (s.scan){ s.scan.classList.remove('scan'); s.scan = null; } }
 let cells = [];
 function buildBoard(){
   boardEl.textContent = ''; cells = [];
@@ -509,14 +629,14 @@ function renderLedger(){
   $('sLeft').textContent = N - d.size;
   const h = $('history');
   if (!state.rounds.length) h.innerHTML = '<div class="none">还没有开始。一共抽 4 轮，每轮抽出 5 个号码，第 4 轮是大奖。抽中的号码不会再出现。<br>Four rounds, five numbers each. Round 4 is the Grand Prize. A number can only win once.</div>';
-  else h.innerHTML = state.rounds.map((r, i) => '<div class="row"><i>' + (i === ROUNDS - 1 ? '大奖 Grand' : '第' + (i + 1) + '轮 R' + (i + 1)) + '</i>' + r.map(n => '<span>' + n + '</span>').join('') + '</div>').reverse().join('');
+  else h.innerHTML = state.rounds.map((r, i) => '<div class="row' + (i === state.rounds.length - 1 && document.body.classList.contains('celebrate') ? ' new' : '') + '"><i>' + (i === ROUNDS - 1 ? '大奖 Grand' : '第' + (i + 1) + '轮 R' + (i + 1)) + '</i>' + r.map(n => '<span>' + n + '</span>').join('') + '</div>').reverse().join('');
 }
 function renderStage(){
   const done = state.rounds.length;
   const last = state.rounds[done - 1];
   slots.forEach((s, i) => {
-    s.mode = 'idle'; s.num.style.transform = s.num.style.filter = s.num.style.opacity = '';
-    s.el.classList.remove('spinning', 'locked');
+    s.mode = 'idle'; restReel(s); s.kapow.classList.remove('on');
+    s.el.classList.remove('spinning', 'locked', 'hot');
     if (last && last[i] != null){ s.num.textContent = last[i]; s.el.classList.remove('empty'); }
     else { s.num.textContent = '?'; s.el.classList.add('empty'); }
   });
@@ -630,74 +750,198 @@ function fanfare(k){                                      // ta-ta-ta TAAA: horn
   [C5, E5, G5, C5 * 2, E5 * 2, G5 * 2, C5 * 4].forEach((f, i) => tone(f * 2, .6, 'sine', .06, 1.1 + i * .07, null, true));
   [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => tone(120, .2, 'sine', .22, 1.9 + i * .11, 70));     // timpani roll under the held chord
 }
+function whoosh(){ noise(.45, .16, 0, 'bandpass', 500, 4200, 1.1); }
 function pop(){ noise(.14, .05, 0, 'bandpass', 900 + Math.random() * 2500, null, 1.6); for (let i = 0; i < 5; i++) noise(.03, .03, .12 + Math.random() * .45, 'highpass', 5000); }
 
-/* ---------- canvas: dust, sparks, confetti ---------- */
+/* ---------- canvas: ray backdrop ----------
+   Two canvases share one painter: #bg sits behind the stage, #bg2 behind the big screen and the
+   grand prize announcement. Speed, colour and centre all ease, so nothing ever jumps. */
 const cv = $('fx'), cx = cv.getContext('2d');
-let W = 0, H = 0, DPR = 1;
-function resize(){ DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; }
+let W = 0, H = 0, DPR = 1, BQ = 1;
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const PALS = { mint: ['#6df2b0', '#4fdc9c', '#ffffff', '#12133a', '#ff4fd0'].map(rgb), pink: ['#ff4fd0', '#ff7fe0', '#ffffff', '#12133a', '#6df2b0'].map(rgb), dark: ['#12133a', '#1a1c52', '#2f328c', '#ff4fd0', '#23256a'].map(rgb) };
+const RAYS = [[0, 8], [1, 5], [0, 8], [2, 2.1], [0, 7], [3, 1.3], [0, 7], [4, 1.6], [1, 5]];     // colour index, degrees; 45 in all, repeated 8 times
+const scene = (id, x, y) => { const c = $(id); return { c, g: c.getContext('2d'), pal: PALS.mint.map(a => a.slice()), rot: 0, sp: .05, x, y, fk: 0, lines: [], lt: 0, idle: 0 }; };
+const stageBg = scene('bg', .4, .46), overBg = scene('bg2', .5, .5);
+function resize(){
+  DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR;
+  BQ = Math.min(DPR, 2200 / Math.max(W, H, 1));
+  for (const s of [stageBg, overBg]){ s.c.width = W * BQ; s.c.height = H * BQ; }
+}
 addEventListener('resize', resize); resize();
-const dust = Array.from({ length: reduced ? 24 : 70 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 2.4, s: .004 + Math.random() * .016, ph: Math.random() * 6.28, d: (Math.random() - .5) * .01 }));
-let sparks = [], confetti = [];
+
+const poly = n => { const q = new Path2D(); n.forEach((a, i) => i ? q.lineTo(a[0], a[1]) : q.moveTo(a[0], a[1])); q.closePath(); return q; };
+const starPts = Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? .48 : 1; return [Math.cos(a) * r, Math.sin(a) * r]; });
+const STAR = poly(starPts), HEART = new Path2D(), GLINT = new Path2D();
+HEART.moveTo(0, .95); HEART.bezierCurveTo(-1.5, -.1, -.75, -1.25, 0, -.45); HEART.bezierCurveTo(.75, -1.25, 1.5, -.1, 0, .95);
+GLINT.moveTo(0, -1); [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(([x, y], i) => { const c = [[.1, -.1], [.1, .1], [-.1, .1], [-.1, -.1]][i]; GLINT.quadraticCurveTo(c[0], c[1], x, y); });
+
+const floaters = Array.from({ length: reduced ? 6 : 16 }, (_, i) => ({ x: Math.random(), y: Math.random(), s: 13 + Math.random() * 22, v: .012 + Math.random() * .022, ph: Math.random() * 6.28, r: Math.random() * 6.28, vr: (Math.random() - .5) * .8, q: i % 3 ? STAR : HEART, c: ['#ffffff', '#ff4fd0', '#ffe14d', '#6df2b0'][i % 4] }));
+let kick = 0;                                    // one shared jolt: every impact widens the rays for a moment
+function punch(v){ kick = Math.max(kick, v); }
+function paintBg(S, dt, now, o){
+  const g = S.g, ease = k => 1 - Math.exp(-k * dt);
+  S.sp += (o.speed - S.sp) * ease(2.2); S.rot += (S.sp + kick * 1.6) * dt * (reduced ? 0 : 1);
+  S.x += (o.x - S.x) * ease(5); S.y += (o.y - S.y) * ease(5); S.fk += ((o.focus || 0) - S.fk) * ease(o.focus ? 2.4 : 7);
+  o.pal.forEach((c, i) => c.forEach((v, j) => { S.pal[i][j] += (v - S.pal[i][j]) * ease(6); }));
+  const col = i => 'rgb(' + S.pal[i].map(Math.round).join() + ')', X = S.x * W, Y = S.y * H, R = Math.hypot(W, H) * 1.05;
+  g.setTransform(BQ, 0, 0, BQ, 0, 0); g.globalAlpha = 1; g.fillStyle = col(0); g.fillRect(0, 0, W, H);
+  for (let k = 1; k < 5; k++){                   // one path per colour
+    g.fillStyle = col(k); g.beginPath();
+    for (let rep = 0; rep < 8; rep++){
+      let a = rep * 45;
+      RAYS.forEach(([c, w], i) => {
+        if (c === k){
+          const mid = (a + w / 2) * Math.PI / 180 + S.rot, half = w * Math.PI / 360 * (k === 1 ? 1 : 1 + kick * 1.9 + .3 * Math.sin(now / 700 + rep * 2.1 + i));
+          g.moveTo(X, Y); g.lineTo(X + Math.cos(mid - half) * R, Y + Math.sin(mid - half) * R); g.lineTo(X + Math.cos(mid + half) * R, Y + Math.sin(mid + half) * R); g.closePath();
+        }
+        a += w;
+      });
+    }
+    g.fill();
+  }
+  for (const f of floaters){                     // poster stickers drifting upwards
+    f.y -= f.v * dt * (1 + kick * 5); f.r += f.vr * dt; if (f.y < -.08){ f.y = 1.08; f.x = Math.random(); }
+    const z = f.s * (1 + .12 * Math.sin(now / 500 + f.ph) + kick * .35), px = (f.x + Math.sin(now / 2600 + f.ph) * .018) * W, py = f.y * H;
+    g.save(); g.translate(px + z * .16, py + z * .2); g.rotate(f.r); g.scale(z, z); g.fillStyle = '#12133a'; g.fill(f.q); g.restore();
+    g.save(); g.translate(px, py); g.rotate(f.r); g.scale(z, z); g.fillStyle = f.c; g.fill(f.q); g.lineWidth = .16; g.lineJoin = 'round'; g.strokeStyle = '#12133a'; g.stroke(f.q); g.restore();
+  }
+  if (S.fk > .02){                               // spotlight + manga focus lines closing in on the reel that is about to stop
+    const r0 = o.r || H * .2, sh = g.createRadialGradient(X, Y, r0 * .7, X, Y, r0 * 3.4);
+    sh.addColorStop(0, 'rgba(18,19,58,0)'); sh.addColorStop(1, 'rgba(18,19,58,' + (.86 * Math.min(1, S.fk)).toFixed(3) + ')');
+    g.fillStyle = sh; g.fillRect(0, 0, W, H);
+    S.lt -= dt; if (S.lt <= 0){ S.lt = .06; S.lines = Array.from({ length: 64 }, (_, i) => [(i + Math.random()) / 64 * 6.283, .004 + Math.random() * .017, .95 + Math.random() * .8, i % 7 === 0]); }
+    g.globalAlpha = Math.min(1, S.fk) * .9;
+    for (const pink of [false, true]){
+      g.fillStyle = pink ? col(4) : '#ffffff'; g.beginPath();
+      for (const [a, w, r, p] of S.lines) if (p === pink){ const q = r0 * r * (1.5 - .35 * S.fk); g.moveTo(X + Math.cos(a) * q, Y + Math.sin(a) * q); g.lineTo(X + Math.cos(a - w) * R, Y + Math.sin(a - w) * R); g.lineTo(X + Math.cos(a + w) * R, Y + Math.sin(a + w) * R); g.closePath(); }
+      g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+}
+
+/* ---------- canvas: sparks, confetti, rockets, rings, glints ---------- */
+let sparks = [], confetti = [], rockets = [], rings = [], glints = [];
 const GOLDS = ['#ffffff', '#ff4fd0', '#12133a', '#ffe14d', '#ffffff'];
 const PARTY = ['#ff4fd0', '#ffffff', '#12133a', '#ffe14d', '#6df2b0', '#9b7bff'];
 const FIRE = [GOLDS, ['#ff4fd0', '#ff9be6', '#ffffff'], ['#ffffff', '#ffe14d', '#ffffff'], ['#6df2b0', '#ffffff', '#ffe14d'], ['#9b7bff', '#ff4fd0', '#ffffff']];
+const rnd = (a, b) => a + Math.random() * (b - a), any = a => a[(Math.random() * a.length) | 0];
+const later = (fn, ms) => setTimeout(fn, ms);
 function burst(x, y, n, power, pal){
   if (reduced) return; pal = pal || GOLDS;
   for (let i = 0; i < n; i++){
     const a = Math.random() * 6.283, v = power * (.25 + Math.random());
-    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * .25, life: 0, max: .7 + Math.random() * .9, r: 1 + Math.random() * 2.6, c: pal[i % pal.length] });
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * .25, life: 0, max: rnd(.7, 1.6), r: rnd(1.4, 4.4), c: pal[i % pal.length], g: 900, dg: .4 });
   }
 }
+function ring(x, y, r, c, w, wait){ if (!reduced) rings.push({ x, y, r, c, w: w || 16, life: -(wait || 0), max: .6 }); }
+function glint(x, y, s, c){ if (!reduced) glints.push({ x, y, s, c: c || '#ffffff', life: 0, max: rnd(.45, .9), r: rnd(-.3, .3) }); }
+function bit(x, y, vx, vy){       // one piece of confetti: paper, dot, star, heart or curly ribbon
+  const k = Math.random(), q = k < .42 ? 0 : k < .56 ? 1 : k < .74 ? 2 : k < .86 ? 3 : 4;
+  confetti.push({ x, y, vx, vy, q, w: rnd(7, 16), h: rnd(11, 24), rot: rnd(0, 6.28), vr: rnd(-6, 6), fl: rnd(0, 6.28), vf: rnd(4, 12), c: any(PARTY), life: 0 });
+}
+function toss(x, y, n, v){ if (reduced) return; for (let i = 0; i < n; i++){ const a = rnd(0, 6.283), p = v * rnd(.4, 1.1); bit(x, y, Math.cos(a) * p, Math.sin(a) * p - v * .45); } }
 function rain(n){
   if (reduced) return;
-  for (let i = 0; i < n; i++) confetti.push({ x: Math.random() * W, y: -20 - Math.random() * H * .6, vx: (Math.random() - .5) * 90, vy: 140 + Math.random() * 260, w: 6 + Math.random() * 8, h: 10 + Math.random() * 12, rot: Math.random() * 6.28, vr: (Math.random() - .5) * 10, fl: Math.random() * 6.28, vf: 4 + Math.random() * 8, c: PARTY[i % PARTY.length], life: 0 });
-  for (const side of [0, 1]) for (let i = 0; i < n / 3; i++){
-    const a = (side ? Math.PI * .68 : Math.PI * .32) + (Math.random() - .5) * .7, v = 700 + Math.random() * 700;
-    confetti.push({ x: side ? W + 10 : -10, y: H * .95, vx: Math.cos(a) * v * (side ? 1 : 1), vy: -Math.sin(a) * v, w: 6 + Math.random() * 8, h: 10 + Math.random() * 12, rot: Math.random() * 6.28, vr: (Math.random() - .5) * 12, fl: Math.random() * 6.28, vf: 4 + Math.random() * 8, c: PARTY[i % PARTY.length], life: 0 });
+  for (let i = 0; i < n; i++) bit(rnd(0, W), -20 - Math.random() * H * .6, rnd(-45, 45), rnd(140, 400));
+  cannons(n / 3);
+}
+function cannons(n){              // confetti cannons from both bottom corners
+  if (reduced) return;
+  for (const side of [0, 1]) for (let i = 0; i < n; i++){
+    const a = (side ? Math.PI * .68 : Math.PI * .32) + rnd(-.35, .35), v = rnd(700, 1500) * Math.max(.8, H / 900);
+    bit(side ? W + 10 : -10, H * .97, Math.cos(a) * v, -Math.sin(a) * v);
   }
 }
-function firework(big){
-  if (revealOn()) pop();
-  burst(W * (.08 + Math.random() * .84), H * (.08 + Math.random() * .6), big ? 130 : 80, big ? 640 : 460, FIRE[(Math.random() * FIRE.length) | 0]);
+function drizzle(n){ for (let i = 0; i < n; i++) bit(rnd(0, W), -20, rnd(-40, 40), rnd(120, 320)); }
+function shell(x, y, big, kind, pal){             // a firework opening: ball, heart, star or willow
+  const p = (big ? 760 : 540) * Math.max(.75, H / 900), add = (ux, uy, v, c, more) => sparks.push(Object.assign({ x, y, vx: ux * v, vy: uy * v, life: 0, max: rnd(1.1, 1.7), r: rnd(2.2, 4.2), c, g: 150, dg: .07 }, more));
+  if (kind === 'heart') for (let i = 0; i < 74; i++){ const t = i / 74 * 6.283; add(Math.pow(Math.sin(t), 3), -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16, p, pal[i % 2]); }
+  else if (kind === 'star') for (let i = 0; i < 80; i++){ const k = i / 8, a = starPts[Math.floor(k) % 10], b = starPts[(Math.floor(k) + 1) % 10], f = k % 1; add(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, p * 1.1, pal[i % 2]); }
+  else if (kind === 'willow') for (let i = 0; i < 80; i++){ const a = rnd(0, 6.283); add(Math.cos(a), Math.sin(a), p * rnd(.3, 1), any(['#ffe14d', '#ffffff', pal[0]]), { max: rnd(1.8, 2.6), g: 330, dg: .12 }); }
+  else for (let i = 0; i < 96; i++){ const a = i * 2.39996, inner = i % 3 === 0; add(Math.cos(a), Math.sin(a), p * (inner ? .5 : rnd(.9, 1)), pal[inner ? 2 : i % 2]); }
+  ring(x, y, big ? 170 : 110, pal[0], 9); glint(x, y, big ? 60 : 44);
+  if (revealOn() || big){ pop(); if (big) tone(rnd(95, 135), .45, 'sine', .2, 0, 36); }
 }
-function fireworks(n, span){ for (let i = 0; i < n; i++) setTimeout(() => { firework(true); tone(95 + Math.random() * 40, .45, 'sine', .22, 0, 36); pop(); }, Math.random() * span); }
-function drizzle(n){
-  for (let i = 0; i < n; i++) confetti.push({ x: Math.random() * W, y: -20, vx: (Math.random() - .5) * 80, vy: 120 + Math.random() * 200, w: 6 + Math.random() * 8, h: 10 + Math.random() * 12, rot: Math.random() * 6.28, vr: (Math.random() - .5) * 10, fl: Math.random() * 6.28, vf: 4 + Math.random() * 8, c: PARTY[(Math.random() * PARTY.length) | 0], life: 0 });
+function firework(big){ if (reduced) return; rockets.push({ x0: rnd(.1, .9) * W, dx: rnd(-90, 90), y1: H * rnd(.1, .5), t: 0, d: rnd(.65, 1), big, kind: any(['ball', 'ball', 'heart', 'star', 'willow']), pal: any(FIRE) }); }
+function fireworks(n, span){ for (let i = 0; i < n; i++) later(() => firework(true), Math.random() * span); }
+
+let amb = 0, drz = 0, spk = 0, lamp = 0;
+const has = (id, c) => $(id).classList.contains(c), body = c => document.body.classList.contains(c);
+function ambient(dt){              // keeps every held screen alive for as long as it stays up
+  if (reduced) return;
+  amb -= dt; drz -= dt; spk -= dt;
+  if (revealOn()){
+    const g = has('reveal', 'grand');
+    if (amb <= 0){ amb = g ? rnd(.25, .6) : rnd(.7, 1.5); firework(g); }
+    if (drz <= 0){ drz = g ? .06 : .14; drizzle(g ? 3 : 2); }
+    if (spk <= 0){ spk = g ? .07 : .13; glint(rnd(.05, .95) * W, rnd(.06, .94) * H, rnd(14, g ? 46 : 34), any(['#ffffff', '#6df2b0', '#ffe14d', '#ff9be6'])); }
+  } else if (body('ready')){       // glints run around the big button
+    if (spk <= 0){ spk = .16; const r = $('go').getBoundingClientRect(), a = rnd(0, 6.283); glint(r.left + r.width / 2 + Math.cos(a) * r.width * .6, r.top + r.height / 2 + Math.sin(a) * r.height * .85, rnd(14, 34), any(['#ffffff', '#ffe14d'])); }
+  } else if (spk <= 0){            // finished numbers twinkle on their cards
+    spk = .22; const l = slots.filter(s => s.el.classList.contains('locked')); if (l.length){ const r = any(l).el.getBoundingClientRect(); glint(rnd(r.left, r.right), rnd(r.top, r.bottom), rnd(12, 30)); }
+  }
 }
-let amb = 0, drz = 0;
-function ambient(dt){              // keeps the held big screen alive for as long as it stays up
-  if (reduced || !revealOn()) return;
-  const g = $('reveal').classList.contains('grand');
-  amb -= dt; drz -= dt;
-  if (amb <= 0){ amb = g ? .22 + Math.random() * .3 : .6 + Math.random() * .7; firework(g); }
-  if (drz <= 0){ drz = g ? .05 : .13; drizzle(g ? 3 : 2); }
+function bulbs(now){               // theatre lights chase around the edge for the grand prize
+  const n = Math.round((W + H) * 2 / 46), per = (W + H) * 2, ph = Math.floor(now / 120);
+  for (let i = 0; i < n; i++){
+    let d = i / n * per, x, y; const m = 11;
+    if (d < W){ x = d; y = m; } else if ((d -= W) < H){ x = W - m; y = d; } else if ((d -= H) < W){ x = W - d; y = H - m; } else { x = m; y = H - (d - W); }
+    const on = (i + ph) % 3 === 0;
+    if (on){ cx.globalAlpha = .4 * lamp; cx.fillStyle = '#ffe14d'; cx.beginPath(); cx.arc(x, y, 14, 0, 6.283); cx.fill(); }
+    cx.globalAlpha = lamp; cx.fillStyle = on ? '#fff7c9' : '#ff4fd0'; cx.strokeStyle = '#12133a'; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(x, y, on ? 7.5 : 6, 0, 6.283); cx.fill(); cx.stroke();
+  }
 }
 function drawFx(dt, now){
-  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H);
-  cx.globalCompositeOperation = 'source-over';
-  for (const d of dust){
-    d.y -= d.s * dt; d.x += d.d * dt; if (d.y < -.03){ d.y = 1.03; d.x = Math.random(); }
-    const a = .18 + .22 * Math.sin(now / 900 + d.ph);
-    cx.globalAlpha = Math.max(0, a); cx.fillStyle = '#ffffff';
-    cx.beginPath(); cx.arc(d.x * W, d.y * H, d.r, 0, 6.283); cx.fill();
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H); cx.lineCap = 'round';
+  lamp += ((body('grand') && (body('drawing') || body('celebrate') || revealOn()) && !has('intro', 'on') ? 1 : 0) - lamp) * Math.min(1, dt * 4);
+  if (lamp > .02) bulbs(now);
+  for (const r of rockets){
+    r.t += dt; const k = Math.min(1, r.t / r.d), e = 1 - (1 - k) * (1 - k), x = r.x0 + r.dx * e, y = H + 10 + (r.y1 - H - 10) * e;
+    sparks.push({ x, y, vx: rnd(-30, 30), vy: rnd(40, 160), life: 0, max: rnd(.25, .5), r: rnd(2, 4), c: any(['#ffffff', '#ffe14d', r.pal[0]]), g: 200, dg: .3 });
+    cx.globalAlpha = 1; cx.fillStyle = '#ffffff'; cx.beginPath(); cx.arc(x, y, 4, 0, 6.283); cx.fill();
+    if (k >= 1){ r.done = true; shell(x, y, r.big, r.kind, r.pal); }
   }
+  rockets = rockets.filter(r => !r.done);
+  for (const r of rings){
+    r.life += dt; if (r.life <= 0 || r.life >= r.max) continue;
+    const k = r.life / r.max, q = r.r * (1 - Math.pow(1 - k, 3)), w = r.w * (1 - k);
+    cx.globalAlpha = Math.min(1, 2.2 * (1 - k)); cx.beginPath(); cx.arc(r.x, r.y, q, 0, 6.283);
+    cx.strokeStyle = '#12133a'; cx.lineWidth = w + 6 * (1 - k); cx.stroke(); cx.strokeStyle = r.c; cx.lineWidth = w; cx.stroke();
+  }
+  rings = rings.filter(r => r.life < r.max);
+  if (sparks.length > 2600) sparks.splice(0, sparks.length - 2600);
   for (const s of sparks){
-    s.life += dt; s.vy += 900 * dt; s.vx *= .985; s.vy *= .985;
+    const dg = Math.pow(s.dg, dt); s.life += dt; s.vy = (s.vy + s.g * dt) * dg; s.vx *= dg;
     const ox = s.x, oy = s.y; s.x += s.vx * dt; s.y += s.vy * dt;
     const k = 1 - s.life / s.max; if (k <= 0) continue;
-    cx.globalAlpha = k; cx.strokeStyle = s.c; cx.lineWidth = s.r * k + .4; cx.lineCap = 'round';
-    cx.beginPath(); cx.moveTo(ox - s.vx * .02, oy - s.vy * .02); cx.lineTo(s.x, s.y); cx.stroke();
+    cx.globalAlpha = Math.min(1, k * 1.6); cx.strokeStyle = s.c; cx.lineWidth = s.r * k + .4;
+    cx.beginPath(); cx.moveTo(ox - s.vx * .024, oy - s.vy * .024); cx.lineTo(s.x, s.y); cx.stroke();
   }
   sparks = sparks.filter(s => s.life < s.max);
-  cx.globalCompositeOperation = 'source-over';
+  if (confetti.length > 1100) confetti.splice(0, confetti.length - 1100);
   for (const c of confetti){
-    c.life += dt; c.vy = Math.min(c.vy + 520 * dt, 330 + c.w * 12); c.vx *= .99;
-    c.x += (c.vx + Math.sin(c.fl) * 40) * dt; c.y += c.vy * dt; c.rot += c.vr * dt; c.fl += c.vf * dt;
+    c.life += dt; c.vy = Math.min(c.vy + 620 * dt, 300 + c.w * 12); c.vx *= Math.pow(.45, dt);
+    c.x += (c.vx + Math.sin(c.fl * .5) * 55) * dt; c.y += c.vy * dt; c.rot += c.vr * dt; c.fl += c.vf * dt;
+    const f = Math.cos(c.fl), z = c.w * .72;
     cx.globalAlpha = Math.min(1, Math.max(0, 9 - c.life)); cx.fillStyle = c.c;
-    cx.save(); cx.translate(c.x, c.y); cx.rotate(c.rot); cx.scale(1, Math.cos(c.fl)); cx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); cx.restore();
+    cx.save(); cx.translate(c.x, c.y); cx.rotate(c.rot);
+    if (c.q === 4){ cx.strokeStyle = c.c; cx.lineWidth = 4; cx.beginPath(); for (let i = 0; i <= 8; i++){ const u = Math.sin(i * 1.25 + c.fl) * 6, v = (i - 4) * 5.5; i ? cx.lineTo(u, v) : cx.moveTo(u, v); } cx.stroke(); }
+    else {
+      cx.scale(c.q === 0 ? 1 : f, c.q === 0 ? f : 1);
+      if (c.q === 0) cx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      else if (c.q === 1){ cx.beginPath(); cx.arc(0, 0, z * .7, 0, 6.283); cx.fill(); }
+      else { cx.scale(z, z); cx.fill(c.q === 2 ? STAR : HEART); }
+    }
+    cx.restore();
   }
   confetti = confetti.filter(c => c.y < H + 40 && c.life < 9);
+  for (const t of glints){
+    t.life += dt; const k = t.life / t.max; if (k >= 1) continue; const z = t.s * Math.sin(Math.PI * k);
+    cx.globalAlpha = 1; cx.save(); cx.translate(t.x, t.y); cx.rotate(t.r + k * .8); cx.scale(z, z); cx.fillStyle = t.c; cx.fill(GLINT); cx.restore();
+  }
+  glints = glints.filter(t => t.life < t.max);
   cx.globalAlpha = 1;
 }
 
@@ -707,58 +951,92 @@ function flash(x, y, strength){
   const f = $('flash'); f.style.setProperty('--fx', x + 'px'); f.style.setProperty('--fy', y + 'px');
   f.animate([{ opacity: strength }, { opacity: 0 }], { duration: reduced ? 150 : 650, easing: 'ease-out' });
 }
-function shake(px){
+function shake(px, el){
   if (reduced) return;
-  const k = [0, 1, -1, .7, -.6, .4, -.2, 0].map(v => ({ transform: 'translate(' + (v * px) + 'px,' + (-v * px * .6) + 'px)' }));
-  $('stage').animate(k, { duration: 420, easing: 'ease-out' });
+  const k = [0, 1, -1, .7, -.6, .4, -.2, 0].map((v, i) => ({ transform: 'translate(' + (v * px) + 'px,' + (-v * px * .6) + 'px) rotate(' + (v * px * .035) + 'deg) scale(' + (1 + (i === 1 ? .03 : i === 2 ? .018 : 0)) + ')' }));
+  (el || $('stage')).animate(k, { duration: 460, easing: 'ease-out' });
+}
+const restart = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+const SPIKES = Array.from({ length: 44 }, (_, i) => (i % 2 ? .78 : 1) * (.93 + ((i * 7) % 5) * .035));
+const splatClip = k => 'polygon(' + SPIKES.map((r, i) => { const a = i / 44 * 6.283; return (50 + 50 * k * r * Math.cos(a)).toFixed(1) + '% ' + (50 + 50 * k * r * Math.sin(a)).toFixed(1) + '%'; }).join() + ')';
+function wipeIn(g){               // comic splat transition: two colour splashes, then the big screen
+  const go = (el, delay) => el.animate({ clipPath: [splatClip(0), splatClip(2.05)] }, { duration: 620, delay, easing: 'cubic-bezier(.45,.05,.55,1)', fill: 'backwards' });
+  [['wipe1', g ? '#6df2b0' : '#ff4fd0'], ['wipe2', '#ffffff']].forEach(([id, c], i) => { const el = $(id); el.style.background = c; el.style.display = 'block'; go(el, i * 110); later(() => { el.style.display = 'none'; }, 1000); });
+  for (const el of [$('bg2'), $('reveal')]){ el.style.transition = 'none'; go(el, 230); later(() => { el.style.transition = ''; }, 900); }
+}
+function flyToBoard(n, x, y){     // the winning number leaps from its card into the board
+  const cell = cells[n]; if (!cell || !state.rounds.flat().includes(n)) return;
+  const land = () => { cell.className = 'cell hit fresh'; }, r = cell.getBoundingClientRect(), b = document.querySelector('.ledger').getBoundingClientRect();
+  if (reduced || r.top < Math.max(0, b.top) || r.bottom > Math.min(H, b.bottom)) return land();
+  const c = document.createElement('div'); c.className = 'chip'; c.textContent = n; document.body.append(c);
+  const tx = r.left + r.width / 2, ty = r.top + r.height / 2, at = (a, b, z, q) => ({ transform: 'translate(' + a + 'px,' + b + 'px) scale(' + z + ') rotate(' + q + 'deg)' });
+  c.animate([at(x, y, 1.1, 0), { ...at(x + (tx - x) * .45, Math.min(y, ty) - H * .16, 1.25, 200), offset: .5 }, at(tx, ty, .3, 360)], { duration: 760, easing: 'cubic-bezier(.4,.1,.6,1)' })
+    .finished.catch(() => {}).then(() => { c.remove(); if (state.rounds.flat().includes(n)) land(); ring(tx, ty, 42, '#ffffff', 6); burst(tx, ty, 14, 260); });
 }
 function lock(i){
   const s = slots[i]; s.mode = 'locked';
-  s.num.textContent = s.final; s.num.style.transform = s.num.style.filter = s.num.style.opacity = '';
-  s.el.classList.remove('spinning', 'empty'); s.el.classList.add('locked');
+  s.num.textContent = s.final; restReel(s);
+  s.el.classList.remove('spinning', 'empty', 'hot'); s.el.classList.add('locked');
   const r = s.el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   const lastOne = i === K - 1 || slots.slice(i + 1).every(o => o.mode === 'idle');
-  const g = grandNow;
-  burst(x, y, (lastOne ? 170 : 90) * (g ? 1.8 : 1), (lastOne ? 780 : 560) * (g ? 1.3 : 1), g ? FIRE[i % 2] : GOLDS);
-  flash(x, y, g ? (lastOne ? 1 : .75) : lastOne ? .85 : .5); shake((lastOne ? 16 : 8) * (g ? 2.6 : 1)); lockSound(i, g, lastOne);
-  if (g){ if (lastOne) slots.forEach((o, j) => { const q = o.el.getBoundingClientRect(); burst(q.left + q.width / 2, q.top + q.height / 2, 110, 800, FIRE[j % FIRE.length]); }); }
-  cells[s.final].className = 'cell hit fresh';
-  if (lastOne) finaleAt = performance.now() + (reduced ? 100 : g ? 900 : 550);
+  const g = grandNow, k = s.kapow.style;
+  k.left = s.el.offsetLeft + s.el.offsetWidth / 2 + 'px'; k.top = s.el.offsetTop + s.el.offsetHeight / 2 + 'px'; k.width = s.el.offsetWidth * 1.62 + 'px'; k.height = s.el.offsetHeight * 1.44 + 'px';
+  restart(s.kapow, 'on');
+  burst(x, y, (lastOne ? 170 : 90) * (g ? 1.6 : 1), (lastOne ? 900 : 680) * (g ? 1.3 : 1), g ? FIRE[i % 2] : GOLDS);
+  toss(x, y, lastOne ? 60 : 26, lastOne ? 900 : 620); punch(lastOne ? 1.5 : .9);
+  ring(x, y, r.height * (lastOne ? 1.7 : 1.05), '#ffffff', 24); ring(x, y, r.height * (lastOne ? 1.25 : .8), g ? '#6df2b0' : '#ff4fd0', 16, .09);
+  flash(x, y, g ? (lastOne ? 1 : .75) : lastOne ? .85 : .5); shake((lastOne ? 16 : 8) * (g ? 2.2 : 1)); lockSound(i, g, lastOne);
+  slots.forEach((o, j) => { if (j !== i && o.mode !== 'idle') o.el.animate([{ translate: '0 0' }, { translate: (j < i ? -14 : 14) + 'px 0', offset: .25 }, { translate: '0 0' }], { duration: 480, easing: 'ease-out' }); });   // neighbours recoil
+  if (g && lastOne) slots.forEach((o, j) => { const q = o.el.getBoundingClientRect(), a = q.left + q.width / 2, b = q.top + q.height / 2; later(() => { burst(a, b, 100, 860, FIRE[j % FIRE.length]); ring(a, b, q.height, FIRE[j % FIRE.length][0], 18); punch(1); }, 120 + j * 110); });
+  later(() => flyToBoard(s.final, x, r.top), reduced ? 0 : 420);
+  if (lastOne) finaleAt = performance.now() + (reduced ? 100 : 1200);
 }
 function finale(){
   const g = grandNow; grandNow = false;
-  stopDrone(); fanfare(); rain(g ? 460 : 240);
+  stopDrone(); fanfare(); rain(g ? 420 : 220); punch(1.4);
   burst(W * .4, H * .45, g ? 320 : 160, g ? 1300 : 900);
-  if (g && !reduced){
-    flash(W / 2, H / 2, 1); shake(50);
-    setTimeout(() => { boom(.9); crash(.3); }, 2300); setTimeout(() => { rain(320); flash(W / 2, H / 2, .8); boom(.9); crash(.35, 0, 2.5); }, 2900);
-    fireworks(18, 3000);
-  }
   document.body.classList.remove('drawing'); document.body.classList.add('celebrate');
-  setTimeout(() => document.body.classList.remove('celebrate'), g ? 14000 : 6000);
-  renderLedger();
+  slots.forEach((s, i) => s.el.animate([{ translate: '0 0' }, { translate: '0 -34px', offset: .4 }, { translate: '0 0' }], { duration: 520, delay: i * 90, iterations: g ? 5 : 2, easing: 'cubic-bezier(.3,0,.4,1)' }));   // a Mexican wave
+  if (!reduced) fireworks(g ? 18 : 4, g ? 3000 : 900);
+  if (g && !reduced){
+    flash(W / 2, H / 2, 1); shake(40);
+    later(() => { boom(.9); crash(.3); punch(1.6); cannons(90); }, 1500); later(() => { rain(260); flash(W / 2, H / 2, .8); boom(.9); crash(.35, 0, 2.5); punch(1.8); }, 2900);
+  }
+  later(() => document.body.classList.remove('celebrate'), g ? 14000 : 6000);
+  renderLedger(); restart($('sDrawn'), 'bump'); restart($('sLeft'), 'bump');
   // stay busy until the big screen is up, so a quick second press can't start the next round underneath it
-  setTimeout(() => { busy = false; renderStageButton(); showReveal(true); }, reduced ? 200 : g ? 3300 : 1500);
+  later(() => { busy = false; renderStageButton(); showReveal(true); }, reduced ? 200 : g ? 3500 : 1900);
 }
+let revealTimers = [];
 function showReveal(party){
   const r = state.rounds[state.rounds.length - 1]; if (!r) return toast('还没有抽奖结果 · No results yet');
-  const g = state.rounds.length >= ROUNDS;
+  const g = state.rounds.length >= ROUNDS, base = party ? 850 : 350, gap = g ? 620 : 340, end = base + r.length * gap + 500;
+  revealTimers.forEach(clearTimeout); revealTimers = [];
   $('reveal').classList.toggle('grand', g);
   $('revealHead').textContent = g ? '大奖 · 中奖号码' : '第 ' + state.rounds.length + ' 轮 · 中奖号码';
   $('revealSub').textContent = g ? 'Grand Prize · Winning Numbers' : 'Round ' + state.rounds.length + ' · Winning Numbers';
-  $('big').innerHTML = r.map((n, i) => '<span style="--i:' + i + '">' + n + '</span>').join('');
-  $('reveal').classList.add('on');
-  if (party){ flash(W / 2, H / 2, g ? 1 : .7); rain(g ? 420 : 200); burst(W / 2, H / 2, g ? 380 : 200, g ? 1500 : 1100); if (g && !reduced){ fanfare(1.335); fireworks(14, 2500); } }
+  $('big').innerHTML = r.map((n, i) => '<div class="bn" style="--i:' + i + ';--d:' + (base + i * gap) + 'ms;--e:' + end + 'ms"><i></i><span>' + n + '</span></div>').join('');
+  if (party && !reduced && !revealOn()){ wipeIn(g); whoosh(); boom(.6); }
+  overBg.pal = (g ? PALS.pink : PALS.mint).map(a => a.slice());
+  $('reveal').prepend(cv);          // effects move behind the numbers while the big screen is up
+  $('reveal').classList.add('on'); $('bg2').classList.add('on'); document.body.classList.remove('ready');
+  if (reduced) return;
+  const at = (fn, ms) => revealTimers.push(later(fn, ms));
+  [...$('big').children].forEach((el, i) => at(() => {          // every number lands with its own hit
+    const q = el.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2;
+    ring(x, y, q.width * .8, g ? '#6df2b0' : '#ff4fd0', 20); burst(x, y, g ? 110 : 60, g ? 900 : 700, g ? FIRE[i % FIRE.length] : GOLDS); punch(g ? 1.3 : .8);
+    shake(g ? 14 : 7, document.querySelector('.screen'));
+    if (party){ boom(g ? .85 : .55); crash(g ? .2 : .1, 0, 1); brass(SCALE[i] * (g ? 1.335 : 1), .5, .09); brass(SCALE[i] * (g ? 2 : 1.5), .5, .06); }
+  }, base + i * gap + 250));
+  if (party) at(() => { flash(W / 2, H / 2, g ? 1 : .6); rain(g ? 380 : 180); punch(1.8); if (g){ fanfare(1.335); fireworks(16, 2800); } else fireworks(5, 1200); }, end);
 }
-function hideReveal(){ $('reveal').classList.remove('on'); syncReady(); }
+function hideReveal(){ revealTimers.forEach(clearTimeout); revealTimers = []; $('flash').before(cv); $('reveal').classList.remove('on'); if (!has('intro', 'on')) $('bg2').classList.remove('on'); syncReady(); }
 function syncReady(){             // idle and rounds left: show only the big button
   const on = !busy && !finished() && !revealOn();
   if (on){
-    const go = $('go'), st = $('slots'), was = document.body.classList.contains('ready');
-    const a = st.getBoundingClientRect(), b = go.parentElement.getBoundingClientRect();
-    const sc = was ? .8 : 1, mid = a.top + a.height / 2;                      // the cards' centre is unchanged by their own scale
+    const go = $('go'), a = $('slots').getBoundingClientRect(), b = $('controls').getBoundingClientRect(), mid = a.top + a.height / 2;
     const lift = Math.max(0, b.top + go.offsetHeight / 2 - mid);
-    const grow = Math.max(1.3, Math.min(2.6, (a.width / sc * .5) / go.offsetWidth, (a.height / sc * .8) / go.offsetHeight));
+    const grow = Math.max(1.3, Math.min(2.6, (a.width * .5) / go.offsetWidth, (a.height * .62) / go.offsetHeight));
     document.body.style.setProperty('--lift', lift + 'px'); document.body.style.setProperty('--grow', grow.toFixed(2));
   }
   document.body.classList.toggle('ready', on);
@@ -785,63 +1063,133 @@ function start(){
   play(picks);
 }
 function play(picks){             // runs the reveal for the round that is already saved; the big screen and the remote both call it
+  const gr = $('go').getBoundingClientRect(), wasReady = document.body.classList.contains('ready');
   busy = true; audio(); syncReady();
+  if (wasReady && !reduced){            // the big button bursts as it shrinks home
+    const x = gr.left + gr.width / 2, y = gr.top + gr.height / 2;
+    ring(x, y, gr.width * .9, '#ffffff', 26); ring(x, y, gr.width * .65, '#ff4fd0', 18, .12);
+    burst(x, y, 120, 900); toss(x, y, 46, 760); punch(1); boom(.55); whoosh();
+  }
   const round = state.rounds.length;
   const grand = round === ROUNDS;
-  $('roundLabel').innerHTML = roundText(round);
+  $('roundLabel').innerHTML = roundText(round); restart($('roundLabel'), 'roundin');
   const go = $('go'); go.disabled = true; go.innerHTML = grand ? '大奖揭晓中<small>GRAND PRIZE</small>' : '抽奖中<small>DRAWING</small>';
   $('hint').textContent = '号码正在揭晓 · Revealing the numbers';
   document.body.classList.remove('celebrate'); document.body.classList.toggle('grand', grand);
   for (let i = 1; i <= N; i++) cells[i].classList.remove('fresh');
-  slots.forEach(s => { s.el.classList.remove('locked'); s.el.classList.add('empty'); s.num.textContent = '?'; });
+  slots.forEach(s => { restReel(s); s.kapow.classList.remove('on'); s.el.classList.remove('locked', 'hot'); s.el.classList.add('empty'); s.num.textContent = '?'; });
   if (grand && !reduced) intro(() => spin(picks, true)); else spin(picks, false);
 }
-function intro(cb){               // blackout, the grand prize announcement slams in, then 3-2-1
-  const el = $('intro'), t = $('introT'); t.innerHTML = ''; el.classList.add('on');
-  const show = (txt, cn, en) => { t.innerHTML = '<div class="intro-t' + (cn ? ' cn' : '') + '">' + txt + '</div>' + (en ? '<div class="intro-e">' + en + '</div>' : ''); };
-  setTimeout(() => { show('大奖来了', true, 'THE GRAND PRIZE IS HERE'); flash(W / 2, H / 2, 1); burst(W / 2, H / 2, 300, 1400, FIRE[1]); burst(W / 2, H / 2, 200, 900); rain(180); boom(1); crash(.4, 0, 3); fanfare(); }, 500);
-  [3, 2, 1].forEach((n, i) => setTimeout(() => { show(n); boom(.9); brass(98 * (1 + i * .19), .55, .12); brass(147 * (1 + i * .19), .55, .08); noise(.25, .14, 0, 'highpass', 3000); if (!i) riser(2.95, .32); flash(W / 2, H / 2, .3); }, 3300 + i * 1000));
-  setTimeout(() => { flash(W / 2, H / 2, .9); boom(1); crash(.4, 0, 2.5); el.classList.remove('on'); cb(); }, 6300);
+let counting = false;
+function intro(cb){               // blackout, the grand prize announcement slams in one character at a time, then 3-2-1
+  const el = $('intro'), t = $('introT'), mid = () => { const r = t.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  t.innerHTML = ''; el.classList.remove('out'); el.classList.add('on');
+  overBg.pal = PALS.dark.map(a => a.slice()); $('bg2').classList.add('on');
+  startDrone(3.4, .09);
+  later(() => {
+    t.innerHTML = '<div class="intro-t cn">' + [...'大奖来了'].map((c, i) => '<span style="--c:' + i + '">' + c + '</span>').join('') + '</div><div class="intro-e">THE GRAND PRIZE IS HERE</div>';
+    [...t.querySelectorAll('span')].forEach((c, i) => later(() => {
+      const r = c.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      flash(x, y, .7); burst(x, y, 90, 1000, FIRE[i % 4]); ring(x, y, r.width * 1.3, i % 2 ? '#6df2b0' : '#ff4fd0', 26); punch(1.4); shake(18, el); boom(1); crash(.22, 0, 1.2); brass(SCALE[i] / 2, .5, .13); brass(SCALE[i] * .75, .5, .1);
+    }, 230 + i * 270));
+    later(() => { stopDrone(); fanfare(); rain(200); punch(2); fireworks(6, 1300); }, 1400);
+  }, 500);
+  [3, 2, 1].forEach((n, i) => later(() => {
+    counting = true; t.innerHTML = '<div class="dial"></div><div class="intro-t">' + n + '</div>'; const [x, y] = mid();
+    boom(.9); brass(98 * (1 + i * .19), .55, .12); brass(147 * (1 + i * .19), .55, .08); noise(.25, .14, 0, 'highpass', 3000); if (!i) riser(2.95, .32);
+    flash(x, y, .3); ring(x, y, H * .62, '#ff4fd0', 30); punch(1.2); shake(12 + i * 6, el);
+  }, 4100 + i * 1000));
+  later(() => { counting = false; flash(W / 2, H / 2, 1); boom(1); crash(.4, 0, 2.5); punch(2); burst(W / 2, H / 2, 260, 1500, FIRE[1]); el.classList.add('out'); el.classList.remove('on'); $('bg2').classList.remove('on'); cb(); later(() => el.classList.remove('out'), 600); }, 7100);
+}
+function deal(){                  // cards fly out of the button and flip into place
+  if (reduced) return;
+  const b = $('controls').getBoundingClientRect(), x = b.left + b.width / 2, y = b.top;
+  slots.forEach((s, i) => {
+    const r = s.el.getBoundingClientRect(), dx = x - r.left - r.width / 2, dy = y - r.top - r.height / 2;
+    s.el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (i - 2) * -28 + 'deg) rotateY(200deg) scale(.15)', opacity: 0 }, { opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }], { duration: 760, delay: 90 + i * 95, easing: 'cubic-bezier(.2,1.25,.35,1)', fill: 'backwards' });
+    later(() => { noise(.1, .12, 0, 'bandpass', 2600, 900, 1); tone(300 + i * 70, .12, 'triangle', .1, 0, 180); }, 330 + i * 95);
+  });
 }
 function spin(picks, grand){
   grandNow = grand;
-  document.body.classList.add('drawing');
-  const now = performance.now(), gap = reduced ? 300 : grand ? 5000 : 1050, lead = reduced ? 300 : grand ? 5000 : 1900;
+  document.body.classList.add('drawing'); deal();
+  const now = performance.now(), gap = reduced ? 300 : grand ? 5000 : 1050, lead = reduced ? 300 : grand ? 5000 : 2300;
   slots.forEach((s, i) => {
     s.el.classList.remove('locked', 'empty');
     if (i >= picks.length){ s.mode = 'idle'; s.num.textContent = '?'; s.el.classList.add('empty'); return; }
     const lastS = i === picks.length - 1;
-    s.final = picks[i]; s.mode = 'spin'; s.p = Math.random(); s.speed = 13 + i * .8;
+    s.final = picks[i]; s.mode = 'spin'; s.p = Math.random(); s.speed = 13 + i * .8; s.landing = false; s.nxt.textContent = any(spinPool);
     s.lockAt = now + lead + i * gap; s.slow = !reduced && (grand || lastS); s.hold = 0; s.rose = false;
     s.decel = grand ? (lastS ? 1.6 : 3.2) : 7; s.holdFor = grand ? (lastS ? 5 : 1.4) : .6;
     s.minSpeed = grand ? (lastS ? 1.1 : 1.6) : 2.1;   // grand prize: every reel crawls before it stops, the last one longest
+    s.land = s.slow ? s.minSpeed : 6;                 // speed at which the winning number itself rolls in
     s.el.classList.add('spinning');
   });
-  startDrone((lead + picks.length * gap + (grand ? 17000 : 1800)) / 1000, grand ? .14 : .07);
+  startDrone((lead + picks.length * gap + (grand ? 18500 : 2400)) / 1000, grand ? .14 : .07);
+}
+/* One step of one reel. The number in the window (num) rolls down and out while the next one (nxt) rolls in;
+   the winning number is always the last to roll in, easing to a stop dead centre. */
+function stepReel(s, dt, due){
+  if (s.landing) s.speed = s.land * (1 - .74 * s.p);
+  else if (due && s.slow){ s.speed = Math.max(s.minSpeed, s.speed - s.decel * dt); if (s.speed <= s.minSpeed) s.hold += dt; }
+  s.p += s.speed * dt;
+  if (s.p < 1) return '';
+  if (s.landing){ s.p = 1; return 'lock'; }
+  s.p %= 1;
+  if (due && (!s.slow || s.hold > s.holdFor)){ s.landing = true; s.p = 0; return 'land'; }
+  return 'roll';
+}
+function timeToLock(s, now){ const c = { ...s }; let t = 0; while (t < 60 && stepReel(c, 1 / 60, now + t * 1000 >= s.lockAt) !== 'lock') t += 1 / 60; return t; }   // lets the riser peak exactly on the hit
+function putNum(el, o, st){ el.style.transform = 'translateY(' + (o * 64).toFixed(2) + 'cqi) rotateX(' + (-o * 58).toFixed(1) + 'deg) scaleY(' + st + ')'; el.style.opacity = Math.max(0, 1 - o * o).toFixed(2); }
+let hotReel = -1;
+function setHot(i){
+  if (i === hotReel) return; hotReel = i;
+  slots.forEach((s, j) => s.el.classList.toggle('hot', j === i)); slotsEl.classList.toggle('focus', i >= 0);
+  if (i >= 0) whoosh();
 }
 function stepSlots(dt, now){
+  let next = -1;
   for (let i = 0; i < K; i++){
     const s = slots[i]; if (s.mode !== 'spin') continue;
     const due = now >= s.lockAt;
-    if (!s.rose && now >= s.lockAt - (s.slow ? 0 : 850)){ s.rose = true; riser(s.slow ? Math.max(.6, (s.speed - s.minSpeed) / s.decel + s.holdFor + .2) : .85, grandNow ? .34 : .22); }
-    if (due && s.slow){ s.speed = Math.max(s.minSpeed, s.speed - s.decel * dt); if (s.speed <= s.minSpeed) s.hold += dt; }
-    s.p += s.speed * dt;
-    if (s.p >= 1){
-      s.p %= 1;
-      if (due && (!s.slow || s.hold > s.holdFor)){ lock(i); continue; }
-      s.num.textContent = spinPool[(Math.random() * spinPool.length) | 0]; tick();
-      if (grandNow && due && s.speed < 4) tone(62, .28, 'sine', .55, 0, 34);   // heartbeat while a grand prize reel crawls
+    if (!s.rose && now >= s.lockAt - (s.slow ? 0 : 600)){ s.rose = true; riser(Math.max(.4, timeToLock(s, now)), grandNow ? .34 : .22); }
+    const did = stepReel(s, dt, due);
+    if (did === 'lock'){ lock(i); continue; }
+    if (did){
+      const n = did === 'land' ? s.final : any(spinPool);
+      s.num.textContent = s.nxt.textContent; s.nxt.textContent = n; tick();
+      if (s.scan) s.scan.classList.remove('scan'); s.scan = did === 'land' ? null : cells[n]; if (s.scan) s.scan.classList.add('scan');
+      if (due && s.slow && s.speed < 4){                    // heartbeat while a reel crawls
+        punch(grandNow ? .45 : .3); if (grandNow) tone(62, .28, 'sine', .55, 0, 34);
+        s.el.animate([{ translate: '0 0' }, { translate: '0 5px', offset: .3 }, { translate: '0 0' }], { duration: 240 });
+      }
     }
-    s.num.style.transform = 'translateY(' + ((s.p - .5) * 150) + '%)';
-    s.num.style.filter = 'blur(' + Math.min(5, s.speed * .32).toFixed(1) + 'px)';
-    s.num.style.opacity = Math.sin(Math.PI * s.p).toFixed(2);
+    if (next < 0 && due && s.slow) next = i;
+    const st = (1 + Math.min(.35, s.speed * .024)).toFixed(3);
+    putNum(s.num, s.p, st); putNum(s.nxt, s.p - 1, st);
+    s.reel.style.filter = s.speed > 3.5 ? 'blur(' + Math.min(3.6, s.speed * .22).toFixed(1) + 'px)' : 'none';
   }
+  setHot(next);
   if (finaleAt && now >= finaleAt){ finaleAt = 0; finale(); }
+}
+function backdrops(dt, now){
+  kick *= Math.exp(-3.4 * dt);
+  const over = has('bg2', 'on'), g = body('grand');
+  overBg.idle = over ? 0 : overBg.idle + dt; stageBg.idle = over ? stageBg.idle + dt : 0;
+  if (stageBg.idle < 1.2){
+    const s = slots[hotReel], r = s && s.el.getBoundingClientRect();
+    paintBg(stageBg, dt, now, { pal: g ? PALS.pink : PALS.mint, speed: s ? .14 : body('celebrate') ? .75 : body('drawing') ? (g ? .85 : .5) : .06,
+      x: r ? (r.left + r.width / 2) / W : W > 999 ? .4 : .5, y: r ? (r.top + r.height / 2) / H : .46, focus: s ? (s.landing ? 1.25 : 1) : 0, r: r ? r.height * .62 : 0 });
+  }
+  if (overBg.idle < .6){
+    const gr = has('reveal', 'grand'), intro = !revealOn() && (has('intro', 'on') || has('intro', 'out'));
+    paintBg(overBg, dt, now, { pal: intro ? PALS.dark : gr ? PALS.pink : PALS.mint, speed: intro ? .35 : gr ? .5 : .16, x: .5, y: .5, focus: counting ? 1 : 0, r: H * .36 });
+  }
 }
 let prev = performance.now();
 function frame(now){
   const real = Math.min(.25, (now - prev) / 1000), dt = Math.min(.05, real); prev = now;
-  stepSlots(real, now); ambient(dt); drawFx(dt, now);   // reels follow real time, so a slow computer cannot stretch the reveal
+  stepSlots(real, now); backdrops(dt, now); ambient(dt); drawFx(dt, now);   // reels follow real time, so a slow computer cannot stretch the reveal
   requestAnimationFrame(frame);
 }
 
@@ -891,8 +1239,16 @@ $('dNo').addEventListener('click', () => $('dlg').close());
 function doReset(){ state.rounds = []; save(); hideReveal(); renderLedger(); renderStage(); sendSync(); toast('已清空，' + N + ' 个号码回到奖池 · Cleared'); }
 $('dYes').addEventListener('click', () => { $('dlg').close(); if (net.role === 'remote') send({ t: 'reset' }); else doReset(); });
 const title = $('title');
+function paintTitle(){            // each character (or Latin word) becomes its own bouncing letter
+  const txt = title.textContent; title.textContent = '';
+  (txt.match(/[A-Za-z0-9'’&.-]+|\s+|./gu) || []).forEach((p, i) => {
+    if (!p.trim()) return title.append(' ');
+    const c = document.createElement('span'); c.className = 'ch'; c.style.setProperty('--c', i); c.textContent = p; title.append(c);
+  });
+}
+title.addEventListener('focus', () => { title.textContent = title.textContent; const r = document.createRange(); r.selectNodeContents(title); r.collapse(false); const q = getSelection(); q.removeAllRanges(); q.addRange(r); });
 title.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); title.blur(); } });
-title.addEventListener('blur', () => { const v = title.textContent.trim().slice(0, 40); title.textContent = v || '喜乐大抽奖'; state.title = v; save(); });
+title.addEventListener('blur', () => { const v = title.textContent.trim().slice(0, 40); title.textContent = v || '喜乐大抽奖'; paintTitle(); state.title = v; save(); });
 title.addEventListener('paste', e => { e.preventDefault(); const v = (e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' '); document.execCommand('insertText', false, v); });
 
 /* ---------- remote control: an iPad drives the big screen ----------
@@ -1015,6 +1371,7 @@ addEventListener('pointerdown', () => audio(), { passive: true });   // a networ
 function boot(hot){
   load(hot); buildBoard();
   if (state.title) title.textContent = state.title;
+  paintTitle();
   soundLabel(); renderLedger(); renderStage(); netUI();
   requestAnimationFrame(frame);
   try{ const n = JSON.parse(localStorage.getItem(NET_KEY)); if (n && (n.role === 'host' || n.role === 'remote') && /^\d{6}$/.test(n.room)) connect(n.role, n.room); }catch(e){}
