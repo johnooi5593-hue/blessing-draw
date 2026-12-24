@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>喜乐大抽奖</title>
-<meta name="claude:search" content="A glamorous blessing draw app for live events. Each press draws five numbers from 1 to 250 (the top number can be changed, for example to 300 or 350) with spinning reels that lock one by one, and a number can never win twice. Dark velvet stage with gold frames, spotlights, sparks and confetti, plus a board of every number and a history of every round. Also called a raffle, lottery picker or random number draw.">
+<meta name="claude:search" content="A glamorous blessing draw app for live events. Each press draws five numbers from 1 to 250 (the top number can be changed, for example to 300 or 350) with spinning reels that lock one by one, and a number can never win twice. Dark velvet stage with gold frames, spotlights, sparks and confetti, plus a board of every number and a history of every round. A second device such as a tablet can act as a remote control so both screens run the same draw. Also called a raffle, lottery picker or random number draw.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,700&family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -165,7 +165,9 @@ kbd{font-family:var(--body);font-size:12px;border:1px solid var(--line);border-r
 .tools{display:flex;flex-wrap:wrap;gap:6px}
 .ledger>.tools{display:grid;grid-template-columns:1fr 1fr;flex:none}
 .ledger>.tools .tool{font-size:12px;letter-spacing:.02em;padding:8px 4px}
-.ledger>.tools .tool:last-child{grid-column:1/-1}
+.ledger>.tools .tool:last-child,.ledger>.tools .tool.wide{grid-column:1/-1}
+.tool.live{border-color:#58d68d;color:#c9f7da}
+.tool.down{border-color:var(--ruby);color:#ffd0da}
 .tool{flex:1 1 auto;border:1px solid var(--line);background:rgba(10,5,17,.5);border-radius:10px;padding:8px 10px;font-size:13px;letter-spacing:.08em;color:var(--champagne);transition:background .2s,border-color .2s;white-space:nowrap}
 .tool:hover{background:rgba(242,198,109,.14);border-color:var(--gold)}
 .tool.danger:hover{background:rgba(234,58,99,.18);border-color:var(--ruby)}
@@ -175,6 +177,12 @@ dialog::backdrop{background:rgba(5,2,9,.75);backdrop-filter:blur(4px)}
 dialog h3{margin:0 0 8px;font-family:var(--serif-cn);font-size:22px;color:var(--gold)}
 dialog p{margin:0 0 20px;color:var(--muted);line-height:1.7;font-size:14px}
 dialog .tools{justify-content:flex-end}
+#net{display:none;flex-direction:column;gap:14px}
+#net[open]{display:flex}
+#net p{margin:0}
+#net .range input{width:120px;letter-spacing:.2em}
+.netstate{padding:12px;border-radius:12px;background:rgba(10,5,17,.6);border:1px solid var(--line);text-align:center;font-size:14px;line-height:1.6}
+.netstate b{display:block;font-family:var(--num);font-weight:400;font-size:46px;letter-spacing:.14em;color:var(--gold);line-height:1.2}
 dialog .tool{flex:0 0 auto;padding:9px 18px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:7;padding:10px 20px;border-radius:999px;background:var(--gold);color:#2a1403;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -287,6 +295,7 @@ body.grand .round{color:#ffd0da}
       <button class="tool" id="bBig" type="button">大屏 Big Screen</button>
       <button class="tool" id="bFull" type="button">全屏 Fullscreen</button>
       <button class="tool" id="bCopy" type="button">复制 Copy</button>
+      <button class="tool wide" id="bNet" type="button">遥控 Remote</button>
       <button class="tool danger" id="bReset" type="button">重置 Reset</button>
     </div>
   </aside>
@@ -309,6 +318,21 @@ body.grand .round{color:#ffd0da}
   <div class="tools">
     <button class="tool" id="dNo" type="button">取消 Cancel</button>
     <button class="tool danger" id="dYes" type="button">清空 Clear all</button>
+  </div>
+</dialog>
+<dialog id="net">
+  <h3>遥控 Remote control</h3>
+  <p>先在接大屏的电脑上按「这台是大屏」，再用 iPad 打开同一个网址，输入大屏上的 6 位代码。之后在 iPad 上按抽奖，两边一起动。<br>On the big-screen computer choose “This is the big screen”. Then open the same address on the iPad and enter the 6-digit code. Both screens run together.</p>
+  <div class="netstate" id="netState"></div>
+  <div class="tools"><button class="tool" id="nHost" type="button">这台是大屏 This is the big screen</button></div>
+  <div class="range">
+    <label for="nCode">代码 Code</label>
+    <input id="nCode" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
+    <button class="tool" id="nJoin" type="button">用这台遥控 Join</button>
+  </div>
+  <div class="tools">
+    <button class="tool danger" id="nOff" type="button">断开 Disconnect</button>
+    <button class="tool" id="nClose" type="button">关闭 Close</button>
   </div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -559,11 +583,17 @@ function renderStageButton(){
 }
 function start(){
   if (busy || revealOn() || finished()) return;
+  audio();
+  if (net.role === 'remote'){ if (!net.ok) return toast('还没连上大屏 · Not connected to the big screen'); send({ t: 'draw' }); return; }
   spinPool = pool(); if (!spinPool.length) return;
-  busy = true; audio();
   const p = spinPool.slice(), picks = [];
   for (let k = 0; k < K && p.length; k++) picks.push(p.splice(randInt(p.length), 1)[0]);
   state.rounds.push(picks); save();               // committed before the reveal, so a reload can never redraw them
+  if (net.role === 'host') send({ t: 'round', rounds: state.rounds, max: N });
+  play(picks);
+}
+function play(picks){             // runs the reveal for the round that is already saved; the big screen and the remote both call it
+  busy = true; audio();
   const round = state.rounds.length;
   const grand = round === ROUNDS;
   $('roundLabel').innerHTML = roundText(round);
@@ -626,7 +656,8 @@ function frame(now){
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
 $('go').addEventListener('click', start);
 addEventListener('keydown', e => {
-  if (revealOn()){ if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape'){ e.preventDefault(); hideReveal(); } return; }
+  if ($('net').open) return;
+  if (revealOn()){ if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape'){ e.preventDefault(); hideReveal(); send({ t: 'hide' }); } return; }
   const t = e.target;
   if (t.isContentEditable || /^(BUTTON|INPUT|TEXTAREA)$/.test(t.tagName) || $('dlg').open) return;
   if (e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); start(); }
@@ -648,13 +679,14 @@ function applyMax(){
   if (!(v >= MIN_N && v <= MAX_N)) return back('请输入 ' + MIN_N + ' 到 ' + MAX_N + ' 之间的数字 · Enter ' + MIN_N + '–' + MAX_N);
   if (v < hi) return back('已经抽出 ' + hi + ' 号，不能比它小 · ' + hi + ' is already drawn');
   if (v === N) return;
-  N = v; state.max = v; save(); buildBoard(); renderLedger(); renderStage();
+  if (net.role === 'remote'){ $('maxN').value = N; send({ t: 'max', v }); return; }
+  N = v; state.max = v; save(); buildBoard(); renderLedger(); renderStage(); sendSync();
   toast('现在从 1 到 ' + N + ' 号里抽 · Now drawing from 1–' + N);
 }
 $('bMax').addEventListener('click', applyMax);
 $('maxN').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); applyMax(); $('maxN').blur(); } });
-$('reveal').addEventListener('click', hideReveal);
-$('bBig').addEventListener('click', () => { if (busy) return toast('等这一轮揭晓完 · Wait for this round to finish'); showReveal(false); });
+$('reveal').addEventListener('click', () => { hideReveal(); send({ t: 'hide' }); });
+$('bBig').addEventListener('click', () => { if (busy) return toast('等这一轮揭晓完 · Wait for this round to finish'); showReveal(false); if (state.rounds.length) send({ t: 'show' }); });
 $('bCopy').addEventListener('click', () => {
   if (!state.rounds.length) return toast('还没有抽奖结果 · No results yet');
   const txt = state.rounds.map((r, i) => (i === ROUNDS - 1 ? '大奖 Grand Prize' : '第' + (i + 1) + '轮 Round ' + (i + 1)) + '：' + r.join('、')).join('\n');
@@ -663,18 +695,117 @@ $('bCopy').addEventListener('click', () => {
 });
 $('bReset').addEventListener('click', () => { if (busy) return toast('等这一轮揭晓完再重置 · Wait for this round to finish'); $('dlg').showModal(); });
 $('dNo').addEventListener('click', () => $('dlg').close());
-$('dYes').addEventListener('click', () => { state.rounds = []; save(); $('dlg').close(); renderLedger(); renderStage(); toast('已清空，' + N + ' 个号码回到奖池 · Cleared'); });
+function doReset(){ state.rounds = []; save(); hideReveal(); renderLedger(); renderStage(); sendSync(); toast('已清空，' + N + ' 个号码回到奖池 · Cleared'); }
+$('dYes').addEventListener('click', () => { $('dlg').close(); if (net.role === 'remote') send({ t: 'reset' }); else doReset(); });
 const title = $('title');
 title.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); title.blur(); } });
 title.addEventListener('blur', () => { const v = title.textContent.trim().slice(0, 40); title.textContent = v || '喜乐大抽奖'; state.title = v; save(); });
 title.addEventListener('paste', e => { e.preventDefault(); const v = (e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' '); document.execCommand('insertText', false, v); });
 
+/* ---------- remote control: an iPad drives the big screen ----------
+   The big screen ("host") owns the draw. A remote only sends commands; the host answers with the
+   saved rounds, and both devices then play the same reveal. Messages travel through a public MQTT
+   relay on a random 6-digit room; they carry nothing but numbers. */
+const NET_KEY = KEY + '-net', RELAY = 'wss://broker.emqx.io:8084/mqtt', MQTT_SRC = 'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
+const net = { role: null, room: '', ok: false, client: null, id: Math.random().toString(36).slice(2, 10) };
+const topic = () => 'bdraw/v1/' + net.room;
+function send(m){ if (!net.role || !net.client) return; m.src = net.id; try{ net.client.publish(topic(), JSON.stringify(m), { qos: 1 }); }catch(e){} }
+function sendSync(){ if (net.role === 'host') send({ t: 'sync', rounds: state.rounds, max: N, reveal: revealOn() }); }
+function loadMqtt(){
+  return new Promise((ok, no) => {
+    if (window.mqtt) return ok();
+    const sc = document.createElement('script'); sc.src = MQTT_SRC; sc.onload = () => window.mqtt ? ok() : no(); sc.onerror = no; document.head.appendChild(sc);
+  });
+}
+function cleanRounds(r, max){
+  const seen = new Set();
+  return (Array.isArray(r) ? r : []).slice(0, ROUNDS).map(a => (Array.isArray(a) ? a : []).filter(n => Number.isInteger(n) && n >= 1 && n <= max && !seen.has(n) && seen.add(n)).slice(0, K)).filter(a => a.length);
+}
+function takeState(d, dropLast){   // a remote adopts what the big screen says
+  const max = Number.isInteger(d.max) && d.max >= MIN_N && d.max <= MAX_N ? d.max : N;
+  const rounds = cleanRounds(d.rounds, max);
+  const changed = max !== N; N = max; state.max = max;
+  state.rounds = dropLast ? rounds.slice(0, -1) : rounds;
+  if (changed) buildBoard();
+  return rounds;
+}
+function onNet(d){
+  if (!d || d.src === net.id) return;
+  if (d.t === 'hide') return hideReveal();
+  if (d.t === 'show'){ if (!busy) showReveal(false); return; }
+  if (net.role === 'host'){
+    if (d.t === 'hello') sendSync();
+    else if (d.t === 'draw') start();
+    else if (d.t === 'reset'){ if (!busy) doReset(); }
+    else if (d.t === 'max'){ $('maxN').value = d.v; applyMax(); }
+  } else if (net.role === 'remote'){
+    if (busy) return;
+    if (d.t === 'sync'){
+      takeState(d, false); save(); renderLedger(); renderStage();
+      if (d.reveal && state.rounds.length) showReveal(false); else hideReveal();
+    } else if (d.t === 'round'){
+      const rounds = takeState(d, true), picks = rounds[rounds.length - 1];
+      if (!picks) return;
+      renderLedger(); spinPool = pool();
+      state.rounds.push(picks); save(); hideReveal(); play(picks);
+    }
+  }
+}
+function netUI(){
+  const b = $('bNet'), on = !!net.role;
+  b.classList.toggle('live', on && net.ok); b.classList.toggle('down', on && !net.ok);
+  const who = net.role === 'host' ? '大屏 Big screen' : '遥控器 Remote';
+  b.textContent = on ? who + ' · ' + net.room + (net.ok ? ' · 已连接 On' : ' · 连接中…') : '遥控 Remote';
+  $('netState').innerHTML = !on ? '未连接 · Not connected'
+    : net.role === 'host' ? '这台是大屏，在 iPad 上输入这个代码<br>This is the big screen. Enter this code on the iPad<b>' + net.room + '</b>' + (net.ok ? '已连接 · Connected' : '连接中… Connecting')
+    : '这台是遥控器 · This device is the remote<b>' + net.room + '</b>' + (net.ok ? '已连接 · Connected' : '连接中… Connecting');
+  $('nOff').style.display = on ? '' : 'none';
+}
+function disconnect(){
+  if (net.client){ try{ net.client.end(true); }catch(e){} }
+  net.client = null; net.role = null; net.room = ''; net.ok = false;
+  try{ localStorage.removeItem(NET_KEY); }catch(e){}
+  netUI();
+}
+function connect(role, room){
+  disconnect(); net.role = role; net.room = room;
+  try{ localStorage.setItem(NET_KEY, JSON.stringify({ role, room })); }catch(e){}
+  netUI();
+  loadMqtt().then(() => {
+    if (net.role !== role || net.room !== room) return;
+    const c = window.mqtt.connect(RELAY, { clientId: 'bdraw-' + net.id + '-' + Date.now().toString(36), keepalive: 30, reconnectPeriod: 2000, connectTimeout: 10000, clean: true });
+    net.client = c;
+    c.on('connect', () => {
+      if (net.client !== c) return;
+      c.subscribe(topic(), { qos: 1 }, () => { net.ok = true; netUI(); if (role === 'remote') send({ t: 'hello' }); else sendSync(); });
+    });
+    const down = () => { if (net.client === c){ net.ok = false; netUI(); } };
+    c.on('close', down); c.on('offline', down); c.on('error', down);
+    c.on('message', (t, payload) => { if (net.client !== c) return; let d; try{ d = JSON.parse(payload.toString()); }catch(e){ return; } onNet(d); });
+  }).catch(() => { if (net.role === role){ net.ok = false; netUI(); toast('连不上遥控服务，请检查网络 · Cannot reach the relay'); } });
+}
+$('bNet').addEventListener('click', () => { netUI(); $('net').showModal(); });
+$('nClose').addEventListener('click', () => $('net').close());
+$('nOff').addEventListener('click', disconnect);
+$('nHost').addEventListener('click', () => {
+  if (busy) return toast('等这一轮揭晓完 · Wait for this round to finish');
+  audio(); connect('host', String(100000 + randInt(900000)));
+});
+$('nJoin').addEventListener('click', () => {
+  const code = $('nCode').value.replace(/\D/g, '');
+  if (code.length !== 6) return toast('请输入大屏上的 6 位代码 · Enter the 6-digit code');
+  if (busy) return toast('等这一轮揭晓完 · Wait for this round to finish');
+  audio(); connect('remote', code); $('net').close();
+});
+addEventListener('pointerdown', () => audio(), { passive: true });   // a network-triggered draw can only make sound after one tap on this device
+
 /* ---------- boot ---------- */
 function boot(hot){
   load(hot); buildBoard();
   if (state.title) title.textContent = state.title;
-  soundLabel(); renderLedger(); renderStage();
+  soundLabel(); renderLedger(); renderStage(); netUI();
   requestAnimationFrame(frame);
+  try{ const n = JSON.parse(localStorage.getItem(NET_KEY)); if (n && (n.role === 'host' || n.role === 'remote') && /^\d{6}$/.test(n.room)) connect(n.role, n.room); }catch(e){}
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => state);
