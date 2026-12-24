@@ -353,6 +353,13 @@ body.grand .go{background:var(--gold)}
 @keyframes slam{0%{transform:scale(4.5) rotate(-8deg);opacity:0}35%{opacity:1}100%{transform:scale(1) rotate(0)}}
 @keyframes pop{0%{transform:scale(2.6) rotate(-8deg)}60%{transform:scale(.94) rotate(2deg)}100%{transform:scale(1)}}
 
+/* before every round: one big button owns the stage; pressing it shrinks it home and the five cards appear */
+.slots{transition:opacity .55s .15s,transform .7s .15s cubic-bezier(.2,1.4,.3,1)}
+.go{transition:transform .15s,box-shadow .3s,filter .3s,translate .75s cubic-bezier(.3,1.3,.4,1),scale .75s cubic-bezier(.3,1.3,.4,1)}
+body.ready .slots{opacity:0;transform:scale(.8);pointer-events:none;transition:opacity .3s,transform .3s}
+body.ready .go{translate:0 calc(var(--lift,0px) * -1);scale:var(--grow,2.4)}
+body.ready .hint{visibility:hidden}
+
 @media (prefers-reduced-motion:reduce){
   .backdrop::before,.slot.spinning,.reveal::after{animation:none}
   .beam,.go,.go::after,.slot.spinning{animation:none}
@@ -515,7 +522,7 @@ function renderStage(){
   });
   $('roundLabel').innerHTML = roundText(done);
   document.body.classList.toggle('grand', done >= ROUNDS);
-  renderStageButton();
+  renderStageButton(); syncReady();
 }
 function roundText(done){
   const en = t => '<span class="en">' + t + '</span>';
@@ -743,7 +750,21 @@ function showReveal(party){
   $('reveal').classList.add('on');
   if (party){ flash(W / 2, H / 2, g ? 1 : .7); rain(g ? 420 : 200); burst(W / 2, H / 2, g ? 380 : 200, g ? 1500 : 1100); if (g && !reduced){ fanfare(1.335); fireworks(14, 2500); } }
 }
-function hideReveal(){ $('reveal').classList.remove('on'); }
+function hideReveal(){ $('reveal').classList.remove('on'); syncReady(); }
+function syncReady(){             // idle and rounds left: show only the big button
+  const on = !busy && !finished() && !revealOn();
+  if (on){
+    const go = $('go'), st = $('slots'), was = document.body.classList.contains('ready');
+    const a = st.getBoundingClientRect(), b = go.parentElement.getBoundingClientRect();
+    const sc = was ? .8 : 1, mid = a.top + a.height / 2;                      // the cards' centre is unchanged by their own scale
+    const lift = Math.max(0, b.top + go.offsetHeight / 2 - mid);
+    const grow = Math.max(1.3, Math.min(2.6, (a.width / sc * .5) / go.offsetWidth, (a.height / sc * .8) / go.offsetHeight));
+    document.body.style.setProperty('--lift', lift + 'px'); document.body.style.setProperty('--grow', grow.toFixed(2));
+  }
+  document.body.classList.toggle('ready', on);
+}
+addEventListener('resize', () => syncReady());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => syncReady());
 const revealOn = () => $('reveal').classList.contains('on');
 function renderStageButton(){
   const fin = finished(), done = state.rounds.length, go = $('go');
@@ -764,7 +785,7 @@ function start(){
   play(picks);
 }
 function play(picks){             // runs the reveal for the round that is already saved; the big screen and the remote both call it
-  busy = true; audio();
+  busy = true; audio(); syncReady();
   const round = state.rounds.length;
   const grand = round === ROUNDS;
   $('roundLabel').innerHTML = roundText(round);
