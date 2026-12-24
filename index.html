@@ -415,45 +415,106 @@ function roundText(done){
   return '第<b>' + done + '</b>轮 · 共 ' + ROUNDS + ' 轮' + en('Round ' + done + ' of ' + ROUNDS);
 }
 
-/* ---------- sound ---------- */
-let ac = null, master = null, drone = null, lastTick = 0;
+/* ---------- sound: everything is synthesised, no audio files ---------- */
+let ac = null, master = null, wet = null, drone = null, roll = null, lastTick = 0, noiseBuf = null;
 function audio(){
   if (!state.sound) return null;
   try{
-    if (!ac){ ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination); }
+    if (!ac){
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 6; comp.attack.value = .004; comp.release.value = .22;
+      master = ac.createGain(); master.gain.value = 1; master.connect(comp); comp.connect(ac.destination);
+      const len = (ac.sampleRate * 2.8) | 0, ir = ac.createBuffer(2, len, ac.sampleRate);          // hall reverb from decaying noise
+      for (let ch = 0; ch < 2; ch++){ const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      const conv = ac.createConvolver(); conv.buffer = ir; wet = ac.createGain(); wet.gain.value = .3; wet.connect(conv); conv.connect(master);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    }
     if (ac.state === 'suspended') ac.resume();
   }catch(e){ ac = null; }
   return ac;
 }
-function tone(freq, dur, type, vol, when, slideTo){
-  if (!state.sound || !ac) return;
+const live = () => state.sound && ac && master;
+function tone(freq, dur, type, vol, when, slideTo, rev){
+  if (!live()) return;
   const t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
   if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  o.connect(g).connect(master); o.start(t); o.stop(t + dur + .05);
+  o.connect(g); g.connect(master); if (rev) g.connect(wet); o.start(t); o.stop(t + dur + .05);
 }
-function tick(){ if (!ac) return; const n = performance.now(); if (n - lastTick < 55) return; lastTick = n; tone(1500 + Math.random() * 500, .035, 'square', .025); }
-function startDrone(sec, vol){
-  if (!state.sound || !ac) return;
-  const t = ac.currentTime, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
-  o.type = 'sawtooth'; o.frequency.setValueAtTime(55, t); o.frequency.exponentialRampToValueAtTime(165, t + sec);
-  f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(1800, t + sec);
+function noise(dur, vol, when, type, f0, f1, q){          // a burst of filtered noise: snare hits, cymbals, crackle
+  if (!live()) return;
+  const t = ac.currentTime + (when || 0), src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = noiseBuf; src.loop = true; f.type = type || 'highpass'; f.Q.value = q || .7;
+  f.frequency.setValueAtTime(f0 || 4000, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(master); g.connect(wet); src.start(t, Math.random()); src.stop(t + dur + .05);
+}
+function riser(dur, vol, when){                           // a swell that peaks exactly when a number lands
+  if (!live()) return;
+  const t = ac.currentTime + (when || 0), src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = noiseBuf; src.loop = true; f.type = 'bandpass'; f.Q.value = 1.4;
+  f.frequency.setValueAtTime(250, t); f.frequency.exponentialRampToValueAtTime(7000, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .08);
+  src.connect(f); f.connect(g); g.connect(master); g.connect(wet); src.start(t); src.stop(t + dur + .2);
+  const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(880, t + dur);
+  og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(vol * .22, t + dur); og.gain.exponentialRampToValueAtTime(.0001, t + dur + .08);
+  o.connect(og); og.connect(master); o.start(t); o.stop(t + dur + .2);
+}
+function brass(freq, dur, vol, when){                     // two detuned saws through a lowpass that opens: a horn section
+  if (!live()) return;
+  const t = ac.currentTime + (when || 0), f = ac.createBiquadFilter(), g = ac.createGain();
+  f.type = 'lowpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(3600, t + .07); f.frequency.exponentialRampToValueAtTime(1500, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .03); g.gain.setValueAtTime(vol, t + dur * .7); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  for (const cents of [-9, 0, 9]){ const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq; o.detune.value = cents; o.connect(f); o.start(t); o.stop(t + dur + .05); }
+  f.connect(g); g.connect(master); g.connect(wet);
+}
+function boom(vol, when){ tone(150, 1, 'sine', vol, when, 30, true); tone(75, .7, 'triangle', vol * .5, when, 28); noise(.3, vol * .45, when, 'lowpass', 500, 90); }
+function crash(vol, when, dur){ noise(dur || 2, vol, when, 'highpass', 5200, 3200); noise(.12, vol * .8, when, 'bandpass', 2500, null, .6); }
+function tick(){ if (!live()) return; const n = performance.now(); if (n - lastTick < 50) return; lastTick = n; tone(1700 + Math.random() * 700, .03, 'square', .028); noise(.018, .03, 0, 'highpass', 7000); }
+function startDrone(sec, vol){                            // rising drone + a snare roll that grows louder
+  if (!live()) return;
+  stopDrone();
+  const t = ac.currentTime, o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+  o.type = o2.type = 'sawtooth'; o.frequency.setValueAtTime(55, t); o.frequency.exponentialRampToValueAtTime(165, t + sec);
+  o2.frequency.setValueAtTime(82.4, t); o2.frequency.exponentialRampToValueAtTime(247, t + sec);
+  f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2200, t + sec);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .07, t + sec);
-  o.connect(f).connect(g).connect(master); o.start(t); drone = { o, g };
+  lfo.frequency.setValueAtTime(5, t); lfo.frequency.linearRampToValueAtTime(11, t + sec); lg.gain.value = (vol || .07) * .5; lfo.connect(lg); lg.connect(g.gain);   // tremolo that speeds up
+  o.connect(f); o2.connect(f); f.connect(g); g.connect(master); g.connect(wet); o.start(t); o2.start(t); lfo.start(t);
+  drone = { o, o2, lfo, g };
+  const t0 = performance.now(), big = (vol || 0) > .1; let n = 0;
+  roll = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / (sec * 1000));
+    noise(.05, (big ? .05 : .03) + k * (big ? .13 : .07), 0, 'bandpass', 1900, null, .9);
+    if (++n % 8 === 0) tone(big ? 82 : 98, .22, 'sine', .16 + k * .2, 0, 55);
+  }, 62);
 }
-function stopDrone(){ if (!drone || !ac) return; const t = ac.currentTime; drone.g.gain.cancelScheduledValues(t); drone.g.gain.setTargetAtTime(0, t, .05); drone.o.stop(t + .4); drone = null; }
-const SCALE = [523.25, 587.33, 659.25, 783.99, 1046.5];
-function lockSound(i){
-  tone(150, .35, 'sine', .5, 0, 38);
-  const f = SCALE[i];
-  tone(f, 1.4, 'sine', .22); tone(f * 1.5, 1.1, 'sine', .12, .02); tone(f * 2, .9, 'triangle', .08, .04); tone(f * 3, .5, 'sine', .04, .05);
+function stopDrone(){
+  clearInterval(roll); roll = null;
+  if (!drone || !ac) return;
+  const t = ac.currentTime; drone.g.gain.cancelScheduledValues(t); drone.g.gain.setTargetAtTime(0, t, .05);
+  drone.o.stop(t + .4); drone.o2.stop(t + .4); drone.lfo.stop(t + .4); drone = null;
 }
-function fanfare(){
-  [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => { tone(f, .9, 'triangle', .16, i * .09); tone(f * 2, .7, 'sine', .06, i * .09); });
-  [523.25, 659.25, 783.99, 1046.5].forEach(f => tone(f, 2.4, 'sine', .11, .6));
-  tone(90, .8, 'sine', .5, .6, 35);
+const SCALE = [261.63, 293.66, 329.63, 392, 523.25];
+function lockSound(i, grand, last){                       // impact + cymbal + a horn chord that climbs with each number
+  const f = SCALE[i], v = grand ? 1.25 : 1;
+  boom(.75 * v); crash((last ? .32 : .2) * v, 0, last ? 2.6 : 1.5);
+  brass(f, last ? 1.5 : .9, .1 * v); brass(f * 1.25, last ? 1.5 : .9, .08 * v); brass(f * 1.5, last ? 1.5 : .9, .08 * v); if (last || grand) brass(f * 2, last ? 1.5 : .9, .07 * v);
+  tone(f * 4, 1.3, 'sine', .14, 0, null, true); tone(f * 6, 1, 'sine', .07, .02, null, true); tone(f * 8, .7, 'triangle', .04, .04, null, true);
 }
+function fanfare(k){                                      // ta-ta-ta TAAA: horns, timpani, cymbals, sparkle
+  k = k || 1;
+  const G4 = 392 * k, C5 = 523.25 * k, E5 = 659.25 * k, G5 = 783.99 * k;
+  [0, .17, .34].forEach(w => { brass(G4, .15, .13, w); brass(G4 / 2, .15, .1, w); noise(.05, .1, w, 'bandpass', 1900); });
+  brass(C5, .5, .14, .52); brass(E5, .5, .1, .52); brass(C5 / 2, .5, .11, .52); boom(.6, .52); crash(.22, .52, 1.4);
+  [C5 / 2, G4, C5, E5, G5, C5 * 2].forEach(f => brass(f, 2, .085, 1.05));
+  boom(.8, 1.05); crash(.34, 1.05, 3);
+  [C5, E5, G5, C5 * 2, E5 * 2, G5 * 2, C5 * 4].forEach((f, i) => tone(f * 2, .6, 'sine', .06, 1.1 + i * .07, null, true));
+  [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => tone(120, .2, 'sine', .22, 1.9 + i * .11, 70));     // timpani roll under the held chord
+}
+function pop(){ noise(.14, .05, 0, 'bandpass', 900 + Math.random() * 2500, null, 1.6); for (let i = 0; i < 5; i++) noise(.03, .03, .12 + Math.random() * .45, 'highpass', 5000); }
 
 /* ---------- canvas: dust, sparks, confetti ---------- */
 const cv = $('fx'), cx = cv.getContext('2d');
@@ -481,9 +542,10 @@ function rain(n){
   }
 }
 function firework(big){
+  if (revealOn()) pop();
   burst(W * (.08 + Math.random() * .84), H * (.08 + Math.random() * .6), big ? 130 : 80, big ? 640 : 460, FIRE[(Math.random() * FIRE.length) | 0]);
 }
-function fireworks(n, span){ for (let i = 0; i < n; i++) setTimeout(() => { firework(true); tone(95 + Math.random() * 40, .45, 'sine', .22, 0, 36); }, Math.random() * span); }
+function fireworks(n, span){ for (let i = 0; i < n; i++) setTimeout(() => { firework(true); tone(95 + Math.random() * 40, .45, 'sine', .22, 0, 36); pop(); }, Math.random() * span); }
 function drizzle(n){
   for (let i = 0; i < n; i++) confetti.push({ x: Math.random() * W, y: -20, vx: (Math.random() - .5) * 80, vy: 120 + Math.random() * 200, w: 6 + Math.random() * 8, h: 10 + Math.random() * 12, rot: Math.random() * 6.28, vr: (Math.random() - .5) * 10, fl: Math.random() * 6.28, vf: 4 + Math.random() * 8, c: PARTY[(Math.random() * PARTY.length) | 0], life: 0 });
 }
@@ -542,8 +604,8 @@ function lock(i){
   const lastOne = i === K - 1 || slots.slice(i + 1).every(o => o.mode === 'idle');
   const g = grandNow;
   burst(x, y, (lastOne ? 170 : 90) * (g ? 1.8 : 1), (lastOne ? 780 : 560) * (g ? 1.3 : 1), g ? FIRE[i % 2] : GOLDS);
-  flash(x, y, g ? (lastOne ? 1 : .75) : lastOne ? .85 : .5); shake((lastOne ? 16 : 8) * (g ? 2.6 : 1)); lockSound(i);
-  if (g){ tone(60, .9, 'sine', .7, 0, 30); if (lastOne) slots.forEach((o, j) => { const q = o.el.getBoundingClientRect(); burst(q.left + q.width / 2, q.top + q.height / 2, 110, 800, FIRE[j % FIRE.length]); }); }
+  flash(x, y, g ? (lastOne ? 1 : .75) : lastOne ? .85 : .5); shake((lastOne ? 16 : 8) * (g ? 2.6 : 1)); lockSound(i, g, lastOne);
+  if (g){ if (lastOne) slots.forEach((o, j) => { const q = o.el.getBoundingClientRect(); burst(q.left + q.width / 2, q.top + q.height / 2, 110, 800, FIRE[j % FIRE.length]); }); }
   cells[s.final].className = 'cell hit fresh';
   if (lastOne) finaleAt = performance.now() + (reduced ? 100 : g ? 900 : 550);
 }
@@ -553,7 +615,7 @@ function finale(){
   burst(W * .4, H * .45, g ? 320 : 160, g ? 1300 : 900);
   if (g && !reduced){
     flash(W / 2, H / 2, 1); shake(50);
-    setTimeout(fanfare, 750); setTimeout(() => { fanfare(); rain(320); flash(W / 2, H / 2, .8); }, 1700);
+    setTimeout(() => { boom(.9); crash(.3); }, 2300); setTimeout(() => { rain(320); flash(W / 2, H / 2, .8); boom(.9); crash(.35, 0, 2.5); }, 2900);
     fireworks(18, 3000);
   }
   document.body.classList.remove('drawing'); document.body.classList.add('celebrate');
@@ -570,7 +632,7 @@ function showReveal(party){
   $('revealSub').textContent = g ? 'Grand Prize · Winning Numbers' : 'Round ' + state.rounds.length + ' · Winning Numbers';
   $('big').innerHTML = r.map((n, i) => '<span style="--i:' + i + '">' + n + '</span>').join('');
   $('reveal').classList.add('on');
-  if (party){ flash(W / 2, H / 2, g ? 1 : .7); rain(g ? 420 : 200); burst(W / 2, H / 2, g ? 380 : 200, g ? 1500 : 1100); if (g && !reduced){ fanfare(); fireworks(14, 2500); } }
+  if (party){ flash(W / 2, H / 2, g ? 1 : .7); rain(g ? 420 : 200); burst(W / 2, H / 2, g ? 380 : 200, g ? 1500 : 1100); if (g && !reduced){ fanfare(1.335); fireworks(14, 2500); } }
 }
 function hideReveal(){ $('reveal').classList.remove('on'); }
 const revealOn = () => $('reveal').classList.contains('on');
@@ -607,9 +669,9 @@ function play(picks){             // runs the reveal for the round that is alrea
 function intro(cb){               // blackout, the grand prize announcement slams in, then 3-2-1
   const el = $('intro'), t = $('introT'); t.innerHTML = ''; el.classList.add('on');
   const show = (txt, cn, en) => { t.innerHTML = '<div class="intro-t' + (cn ? ' cn' : '') + '">' + txt + '</div>' + (en ? '<div class="intro-e">' + en + '</div>' : ''); };
-  setTimeout(() => { show('大奖来了', true, 'THE GRAND PRIZE IS HERE'); flash(W / 2, H / 2, 1); burst(W / 2, H / 2, 300, 1400, FIRE[1]); burst(W / 2, H / 2, 200, 900); rain(180); tone(55, 1.3, 'sine', .8, 0, 27); fanfare(); }, 500);
-  [3, 2, 1].forEach((n, i) => setTimeout(() => { show(n); tone(70, .5, 'sine', .7, 0, 34); tone(70, .4, 'sine', .45, .24, 34); flash(W / 2, H / 2, .3); }, 3300 + i * 1000));
-  setTimeout(() => { flash(W / 2, H / 2, .9); el.classList.remove('on'); cb(); }, 6300);
+  setTimeout(() => { show('大奖来了', true, 'THE GRAND PRIZE IS HERE'); flash(W / 2, H / 2, 1); burst(W / 2, H / 2, 300, 1400, FIRE[1]); burst(W / 2, H / 2, 200, 900); rain(180); boom(1); crash(.4, 0, 3); fanfare(); }, 500);
+  [3, 2, 1].forEach((n, i) => setTimeout(() => { show(n); boom(.9); brass(98 * (1 + i * .19), .55, .12); brass(147 * (1 + i * .19), .55, .08); noise(.25, .14, 0, 'highpass', 3000); if (!i) riser(2.95, .32); flash(W / 2, H / 2, .3); }, 3300 + i * 1000));
+  setTimeout(() => { flash(W / 2, H / 2, .9); boom(1); crash(.4, 0, 2.5); el.classList.remove('on'); cb(); }, 6300);
 }
 function spin(picks, grand){
   grandNow = grand;
@@ -620,7 +682,7 @@ function spin(picks, grand){
     if (i >= picks.length){ s.mode = 'idle'; s.num.textContent = '?'; s.el.classList.add('empty'); return; }
     const lastS = i === picks.length - 1;
     s.final = picks[i]; s.mode = 'spin'; s.p = Math.random(); s.speed = 13 + i * .8;
-    s.lockAt = now + lead + i * gap; s.slow = !reduced && (grand || lastS); s.hold = 0;
+    s.lockAt = now + lead + i * gap; s.slow = !reduced && (grand || lastS); s.hold = 0; s.rose = false;
     s.decel = grand ? (lastS ? 1.6 : 3.2) : 7; s.holdFor = grand ? (lastS ? 5 : 1.4) : .6;
     s.minSpeed = grand ? (lastS ? 1.1 : 1.6) : 2.1;   // grand prize: every reel crawls before it stops, the last one longest
     s.el.classList.add('spinning');
@@ -631,6 +693,7 @@ function stepSlots(dt, now){
   for (let i = 0; i < K; i++){
     const s = slots[i]; if (s.mode !== 'spin') continue;
     const due = now >= s.lockAt;
+    if (!s.rose && now >= s.lockAt - (s.slow ? 0 : 850)){ s.rose = true; riser(s.slow ? Math.max(.6, (s.speed - s.minSpeed) / s.decel + s.holdFor + .2) : .85, grandNow ? .34 : .22); }
     if (due && s.slow){ s.speed = Math.max(s.minSpeed, s.speed - s.decel * dt); if (s.speed <= s.minSpeed) s.hold += dt; }
     s.p += s.speed * dt;
     if (s.p >= 1){
