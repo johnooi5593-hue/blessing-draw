@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>喜乐大抽奖</title>
-<meta name="claude:search" content="A glamorous blessing draw app for live events. Each press draws five numbers from 1 to 250 (the top number can be changed, for example to 300 or 350) with spinning reels that lock one by one, and a number can never win twice. Comic-poster look in mint green, navy and hot pink with bursting rays, sticker cards, sparks and confetti, plus a board of every number and a history of every round. A second device such as a tablet can act as a remote control so both screens run the same draw. Also called a raffle, lottery picker or random number draw.">
+<meta name="claude:search" content="A glamorous blessing draw app for live events. Each press draws five numbers from 1 to 250 (the top number can be changed, for example to 300 or 350) with spinning reels that lock one by one, and the last round is a one-number grand prize opened digit by digit, and a number can never win twice. Comic-poster look in mint green, navy and hot pink with bursting rays, sticker cards, sparks and confetti, plus a board of every number and a history of every round. A second device such as a tablet can act as a remote control so both screens run the same draw. Also called a raffle, lottery picker or random number draw.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=ZCOOL+KuaiLe&family=Kalam:wght@700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -495,7 +495,38 @@ body.grand .kapow::before{background:var(--gold)}
   background:conic-gradient(var(--ruby) var(--a),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(closest-side,transparent 88%,#000 89%);mask:radial-gradient(closest-side,transparent 88%,#000 89%);animation:dial 1s linear both}
 @keyframes dial{from{--a:0deg}to{--a:360deg}}
 
+/* grand prize: one number, one big card per digit, and a running line that says who is still in */
+.slot.off{display:none}
+body.solo .slot{flex-basis:calc((100% - (var(--n) - 1) * clamp(8px,1.2vw,18px)) / var(--n));max-width:min(420px,29vh)}
+body.solo .slots{translate:0 -3vh}
+body.solo .slot .num{font-size:100cqi;letter-spacing:0;margin-top:0}
+body.solo .ord{font-size:8.5cqi}
+body.solo .slots.focus .slot.hot{scale:var(--hot,1.1)}
+.slot.zero{filter:brightness(.7)}
+.slot.zero .num{opacity:.22}
+.controls{position:relative}
+.chase{position:absolute;left:50%;bottom:0;width:max-content;max-width:min(62vw,96vw);translate:-50% 0;display:none;z-index:4;padding:1vh 34px 1.3vh;background:#12133a;border:5px solid #fff;border-radius:26px;box-shadow:8px 9px 0 var(--gold);color:#fff;text-align:center}
+body.solo.drawing .chase{display:block}
+body.solo.drawing .gowrap,body.solo.drawing .hint{visibility:hidden}
+.chase b{display:block;font-family:var(--serif-cn);font-weight:400;font-size:min(4.6vh,3.3vw);line-height:1.2}
+.chase em{font-style:normal;font-family:var(--num);color:var(--gold);font-size:1.15em;margin:0 .06em}
+.chase small{display:block;font-family:var(--display);font-weight:800;font-size:min(2.3vh,1.8vw);line-height:1.25;color:#ff9be6}
+.chase div{display:flex;flex-wrap:wrap;justify-content:center;gap:.9vh 1vh;margin-top:.9vh}
+.chase i{font:400 min(4.2vh,3vw)/1.1 var(--num);padding:.08em .42em;border-radius:.3em;background:#2f328c;color:#fff;transition:scale .25s cubic-bezier(.3,1.8,.4,1),background .15s}
+.chase i.on{background:var(--ruby);color:#12133a;scale:1.2}
+.chase.say{animation:say .5s cubic-bezier(.2,1.6,.35,1)}
+@keyframes say{from{transform:scale(.5) rotate(-4deg);opacity:0}}
+.cell{transition:opacity .5s}
+.cell.out,body.solo.drawing .cell.hit{opacity:.2}
+.cell.cand{background:#fff;color:#12133a;font-weight:700}
+.cell.cand.scan{background:var(--ruby)}
+.reveal.one .bn{flex:0 0 auto;padding:0 8cqw}
+.reveal.one .big .bn span{font-size:33cqw;line-height:1.08}
+.reveal.one .bn i{inset:-3% -2%}
+@media (max-width:999px){body.solo .slots{translate:none;margin-bottom:10vh}.chase{max-width:94vw;padding:10px 18px}.chase b,.chase i{font-size:min(4vh,6vw)}.chase small{font-size:min(2vh,3.4vw)}}
+
 @media (prefers-reduced-motion:reduce){
+  .chase.say{animation:none}
   .masthead::before,.ch,.goburst,.gopulse,.kapow.on,.bn,.bn i,.screen-head,.screen-sub{animation:none !important}
   .kapow.on{transform:translate(-50%,-50%)}
   .reveal.on .big .bn span{animation:none !important}
@@ -530,6 +561,7 @@ body.grand .kapow::before{background:var(--gold)}
       <div class="gowrap"><i class="goburst" aria-hidden="true"></i><i class="gopulse" aria-hidden="true"></i><i class="gopulse" aria-hidden="true"></i>
         <button class="go" id="go" type="button">开始抽奖<small>START</small></button></div>
       <div class="hint" id="hint"></div>
+      <div class="chase" id="chase" aria-live="polite"></div>
     </div>
   </main>
 
@@ -568,7 +600,7 @@ body.grand .kapow::before{background:var(--gold)}
   </div>
 </div>
 
-<div class="intro" id="intro" aria-hidden="true"><div><div class="intro-k">最后一轮 · FINAL ROUND</div><div id="introT"></div></div></div>
+<div class="intro" id="intro" aria-hidden="true"><div><div class="intro-k">最后一轮，只有一个大奖 · FINAL ROUND, ONE WINNER</div><div id="introT"></div></div></div>
 
 <dialog id="dlg">
   <h3>重新开始？ Start over?</h3>
@@ -606,13 +638,14 @@ body.grand .kapow::before{background:var(--gold)}
 
 <script>
 (() => {
-const K = 5, ROUNDS = 3, MAX_R = 20, KEY = 'gala-draw-v1', MIN_N = 20, MAX_N = 999;
+const K = 5, GK = 1, ROUNDS = 3, MAX_R = 20, KEY = 'gala-draw-v1', MIN_N = 20, MAX_N = 999;
 let N = 250;                         // highest number in the pool; changed from the ledger   // the last round is the grand prize
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let state = { rounds: [], title: '', sound: true, max: 250, total: ROUNDS, grands: [] };   // total grows with the add-round button; grands = rounds that were drawn as the grand prize
 let busy = false, grandNow = false;
 const isGrand = r => r <= state.rounds.length ? state.grands.includes(r) : r === state.total;      // r counts from 1; the last round is always the grand prize
+const needed = total => { const left = total - state.rounds.length; return state.rounds.flat().length + (left > 0 ? (left - 1) * K + GK : 0); };   // numbers a plan of this many rounds uses: five a round, one for the grand prize
 const finished = () => state.rounds.length >= state.total || state.rounds.flat().length >= N;
 
 /* ---------- state ---------- */
@@ -648,9 +681,16 @@ for (let i = 0; i < K; i++){
   el.className = 'slot empty';
   el.innerHTML = '<div class="slot-in"><div class="reel"><span class="num">?</span><span class="num nxt" aria-hidden="true"></span></div><span class="ord">No. ' + (i + 1) + '</span></div><div class="ring"></div>';
   slotsEl.appendChild(el);
-  slots.push({ el, reel: el.querySelector('.reel'), num: el.querySelector('.num'), nxt: el.querySelector('.nxt'), mode: 'idle', p: 0, speed: 0, final: 0, lockAt: 0 });
+  slots.push({ el, ord: el.querySelector('.ord'), reel: el.querySelector('.reel'), num: el.querySelector('.num'), nxt: el.querySelector('.nxt'), mode: 'idle', p: 0, speed: 0, final: 0, lockAt: 0 });
 }
 slots.forEach(s => { s.kapow = document.createElement('i'); s.kapow.className = 'kapow'; s.kapow.setAttribute('aria-hidden', 'true'); slotsEl.appendChild(s.kapow); });   // after the cards, so nth-child tilts stay put
+const digitsOf = n => String(n).padStart(String(N).length, '0');
+function setSolo(on){             // the grand prize shows one big card per digit instead of five small ones
+  const D = on ? String(N).length : K;
+  document.body.classList.toggle('solo', on); slotsEl.style.setProperty('--n', D);
+  slots.forEach((s, i) => { s.el.classList.toggle('off', i >= D); s.el.classList.remove('zero'); s.ord.textContent = on ? ['尾数 Last digit', '十位 Tens', '百位 Hundreds'][D - 1 - i] : 'No. ' + (i + 1); });
+}
+const dimZeros = n => [...digitsOf(n)].forEach((c, i, a) => slots[i].el.classList.toggle('zero', a.slice(0, i + 1).every(x => x === '0')));   // 047 reads as 47
 function restReel(s){ s.reel.style.filter = ''; for (const n of [s.num, s.nxt]) n.style.transform = n.style.opacity = ''; s.nxt.textContent = ''; if (s.scan){ s.scan.classList.remove('scan'); s.scan = null; } }
 let cells = [];
 function buildBoard(){
@@ -667,18 +707,21 @@ function renderLedger(){
   $('sDrawn').innerHTML = d.size + '<small>/ ' + N + '</small>';
   $('sLeft').textContent = N - d.size;
   const h = $('history');
-  if (!state.rounds.length) h.innerHTML = '<div class="none">还没有开始。一共抽 ' + state.total + ' 轮，每轮抽出 ' + K + ' 个号码，第 ' + state.total + ' 轮是大奖。抽中的号码不会再出现。<br>' + state.total + ' rounds, ' + K + ' numbers each. Round ' + state.total + ' is the Grand Prize. A number can only win once.</div>';
+  if (!state.rounds.length) h.innerHTML = '<div class="none">还没有开始。一共抽 ' + state.total + ' 轮，每轮抽出 ' + K + ' 个号码。第 ' + state.total + ' 轮是大奖，只抽 1 个号码。抽中的号码不会再出现。<br>' + state.total + ' rounds, ' + K + ' numbers each. Round ' + state.total + ' is the Grand Prize: one number only. A number can only win once.</div>';
   else h.innerHTML = state.rounds.map((r, i) => '<div class="row' + (i === state.rounds.length - 1 && document.body.classList.contains('celebrate') ? ' new' : '') + '"><i>' + (isGrand(i + 1) ? '大奖 Grand' + (state.grands.indexOf(i + 1) > 0 ? ' ' + (state.grands.indexOf(i + 1) + 1) : '') : '第' + (i + 1) + '轮 R' + (i + 1)) + '</i>' + r.map(n => '<span>' + n + '</span>').join('') + '</div>').reverse().join('');
 }
 function renderStage(){
   const done = state.rounds.length;
-  const last = state.rounds[done - 1];
+  let last = state.rounds[done - 1];
+  const one = isGrand(done) && last.length === 1, n = one && last[0];
+  setSolo(one); if (one) last = [...digitsOf(n)];
   slots.forEach((s, i) => {
     s.mode = 'idle'; restReel(s); s.kapow.classList.remove('on');
     s.el.classList.remove('spinning', 'locked', 'hot');
     if (last && last[i] != null){ s.num.textContent = last[i]; s.el.classList.remove('empty'); }
     else { s.num.textContent = '?'; s.el.classList.add('empty'); }
   });
+  if (one) dimZeros(n);
   $('roundLabel').innerHTML = roundText(done);
   document.body.classList.toggle('grand', isGrand(done));
   renderStageButton(); syncReady();
@@ -1021,20 +1064,23 @@ function lock(i){
   s.num.textContent = s.final; restReel(s);
   s.el.classList.remove('spinning', 'empty', 'hot'); s.el.classList.add('locked');
   const r = s.el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-  const lastOne = i === K - 1 || slots.slice(i + 1).every(o => o.mode === 'idle');
+  const one = solo, lastOne = one ? i === 0 : i === K - 1 || slots.slice(i + 1).every(o => o.mode === 'idle');
   const g = grandNow; placeKapow(s);
   restart(s.kapow, 'on');
   burst(x, y, (lastOne ? 170 : 90) * (g ? 1.6 : 1), (lastOne ? 900 : 680) * (g ? 1.3 : 1), g ? FIRE[i % 2] : GOLDS);
   toss(x, y, lastOne ? 60 : 26, lastOne ? 900 : 620); punch(lastOne ? 1.5 : .9);
   ring(x, y, r.height * (lastOne ? 1.7 : 1.05), '#ffffff', 24); ring(x, y, r.height * (lastOne ? 1.25 : .8), g ? '#6df2b0' : '#ff4fd0', 16, .09);
-  flash(x, y, g ? (lastOne ? 1 : .75) : lastOne ? .85 : .5); shake((lastOne ? 16 : 8) * (g ? 2.2 : 1)); lockSound(i, g, lastOne);
+  flash(x, y, g ? (lastOne ? 1 : .75) : lastOne ? .85 : .5); shake((lastOne ? 16 : 8) * (g ? 2.2 : 1)); lockSound(one ? one.d.length - i : i, g, lastOne);
   slots.forEach((o, j) => { if (j !== i && o.mode !== 'idle') o.el.animate([{ translate: '0 0' }, { translate: (j < i ? -14 : 14) + 'px 0', offset: .25 }, { translate: '0 0' }], { duration: 480, easing: 'ease-out' }); });   // neighbours recoil
-  if (g && lastOne) slots.forEach((o, j) => { const q = o.el.getBoundingClientRect(), a = q.left + q.width / 2, b = q.top + q.height / 2; later(() => { burst(a, b, 100, 860, FIRE[j % FIRE.length]); ring(a, b, q.height, FIRE[j % FIRE.length][0], 18); punch(1); }, 120 + j * 110); });
-  later(() => flyToBoard(s.final, x, r.top), reduced ? 0 : 420);
-  if (lastOne) finaleAt = performance.now() + (reduced ? 100 : 1200);
+  if (g && lastOne) slots.filter(o => o.mode === 'locked').forEach((o, j) => { const q = o.el.getBoundingClientRect(), a = q.left + q.width / 2, b = q.top + q.height / 2; later(() => { burst(a, b, 100, 860, FIRE[j % FIRE.length]); ring(a, b, q.height, FIRE[j % FIRE.length][0], 18); punch(1); }, 120 + j * 110); });
+  if (one) narrow(i);
+  if (one && lastOne && !reduced){ cannons(120); later(() => { boom(1); crash(.35, 0, 2.5); flash(W / 2, H / 2, .9); shake(26); fireworks(6, 1200); }, 420); }
+  if (!one) later(() => flyToBoard(s.final, x, r.top), reduced ? 0 : 420);
+  else if (lastOne) later(() => { dimZeros(one.n); flyToBoard(one.n, W > 999 ? W * .35 : W / 2, r.top); }, reduced ? 0 : 900);
+  if (lastOne) finaleAt = performance.now() + (reduced ? 100 : one ? 2300 : 1200);
 }
 function finale(){
-  const g = grandNow; grandNow = false;
+  const g = grandNow; grandNow = false; solo = null;
   stopDrone(); fanfare(); rain(g ? 420 : 220); punch(1.4);
   burst(W * .4, H * .45, g ? 320 : 160, g ? 1300 : 900);
   document.body.classList.remove('drawing'); document.body.classList.add('celebrate');
@@ -1054,9 +1100,9 @@ function showReveal(party){
   const r = state.rounds[state.rounds.length - 1]; if (!r) return toast('还没有抽奖结果 · No results yet');
   const no = state.rounds.length, g = isGrand(no), base = party ? 850 : 350, gap = g ? 620 : 340, end = base + r.length * gap + 500;
   revealTimers.forEach(clearTimeout); revealTimers = [];
-  $('reveal').classList.toggle('grand', g);
+  $('reveal').classList.toggle('grand', g); $('reveal').classList.toggle('one', r.length === 1);
   $('revealHead').textContent = g ? '大奖 · 中奖号码' : '第 ' + no + ' 轮 · 中奖号码';
-  $('revealSub').textContent = g ? 'Grand Prize · Winning Numbers' : 'Round ' + no + ' · Winning Numbers';
+  $('revealSub').textContent = g ? 'Grand Prize · Winning Number' + (r.length > 1 ? 's' : '') : 'Round ' + no + ' · Winning Numbers';
   $('big').innerHTML = r.map((n, i) => '<div class="bn" style="--i:' + i + ';--d:' + (base + i * gap) + 'ms;--e:' + end + 'ms"><i></i><span>' + n + '</span></div>').join('');
   if (party && !reduced && !revealOn()){ wipeIn(g); whoosh(); boom(.6); }
   overBg.pal = (g ? PALS.pink : PALS.mint).map(a => a.slice());
@@ -1091,7 +1137,7 @@ function renderStageButton(){
   go.disabled = fin || busy;
   const b = fin ? ['全部抽完', 'ALL DONE'] : !done ? ['开始抽奖', 'START'] : isGrand(done + 1) ? ['抽大奖', 'GRAND PRIZE'] : ['抽下一轮', 'NEXT ROUND'];
   go.innerHTML = b[0] + '<small>' + b[1] + '</small>';
-  $('hint').innerHTML = fin ? done + ' 轮已经全部抽完 · All ' + done + ' rounds complete' : (isGrand(done + 1) ? '下一轮是大奖 · Next: Grand Prize' : '每次抽出 5 个号码 · 5 numbers per draw') + ' · 按 <kbd>空格 Space</kbd>';
+  $('hint').innerHTML = fin ? done + ' 轮已经全部抽完 · All ' + done + ' rounds complete' : (isGrand(done + 1) ? '下一轮是大奖，只抽 1 个号码 · Next: Grand Prize, one number' : '每次抽出 5 个号码 · 5 numbers per draw') + ' · 按 <kbd>空格 Space</kbd>';
 }
 function start(){
   if (busy || revealOn() || finished()) return;
@@ -1099,7 +1145,7 @@ function start(){
   if (net.role === 'remote'){ if (!net.ok) return toast('还没连上大屏 · Not connected to the big screen'); ask({ t: 'draw' }); return; }
   spinPool = pool(); if (!spinPool.length) return;
   const p = spinPool.slice(), picks = [];
-  for (let k = 0; k < K && p.length; k++) picks.push(p.splice(randInt(p.length), 1)[0]);
+  for (let k = 0, want = isGrand(state.rounds.length + 1) ? GK : K; k < want && p.length; k++) picks.push(p.splice(randInt(p.length), 1)[0]);
   if (isGrand(state.rounds.length + 1)) state.grands.push(state.rounds.length + 1);
   state.rounds.push(picks); save();               // committed before the reveal, so a reload can never redraw them
   if (net.role === 'host') send({ t: 'round', rounds: state.rounds, max: N, total: state.total, grands: state.grands });
@@ -1120,6 +1166,7 @@ function play(picks){             // runs the reveal for the round that is alrea
   $('hint').textContent = '号码正在揭晓 · Revealing the numbers';
   document.body.classList.remove('celebrate'); document.body.classList.toggle('grand', grand);
   for (let i = 1; i <= N; i++) cells[i].classList.remove('fresh');
+  setSolo(grand && picks.length === 1); chase('一个大奖，<em>一个</em>号码', 'One Grand Prize, one number');
   slots.forEach(s => { restReel(s); s.kapow.classList.remove('on'); s.el.classList.remove('locked', 'hot'); s.el.classList.add('empty'); s.num.textContent = '?'; });
   if (grand && !reduced) intro(() => spin(picks, true)); else spin(picks, false);
 }
@@ -1154,6 +1201,7 @@ function deal(){                  // cards fly out of the button and flip into p
   });
 }
 function spin(picks, grand){
+  if (grand && picks.length === 1) return spinSolo(picks[0]);
   grandNow = grand;
   document.body.classList.add('drawing'); deal();
   const now = performance.now(), gap = reduced ? 300 : grand ? 5000 : 1050, lead = reduced ? 300 : grand ? 5000 : 2300;
@@ -1170,6 +1218,87 @@ function spin(picks, grand){
   });
   startDrone((lead + picks.length * gap + (grand ? 18500 : 2400)) / 1000, grand ? .14 : .07);
 }
+/* The grand prize: one number, opened digit by digit from the last digit to the first, so most tickets stay in the
+   game until the very end. Each digit is a wheel whose whole path is fixed in advance (every step takes longer than
+   the one before), so the big screen and the remote stay together on any computer. */
+let solo = null;                  // { n, d: its digits, left: the numbers still possible }
+const WHEELS = [[9.5, 2, 1, .82], [22.5, 3, 1.35, .85], [45, 4.6, 2, .87]];     // stops at (s), length of the last step, of the one before it, and how fast steps grow
+function chase(cn, en, chips){
+  $('chase').innerHTML = '<b>' + cn + '</b><small>' + en + '</small>' + (chips ? '<div>' + chips.map(n => '<i data-n="' + n + '">' + n + '</i>').join('') + '</div>' : '');
+  restart($('chase'), 'say');
+}
+function spinSolo(n){
+  grandNow = true;
+  const d = digitsOf(n), D = d.length, now = performance.now(), plan = WHEELS.slice(3 - D);
+  solo = { n, d, left: spinPool.includes(n) ? spinPool.slice() : [...spinPool, n] };
+  document.body.classList.add('drawing'); deal();
+  slots.forEach((s, i) => {
+    s.el.classList.remove('locked', 'empty');
+    if (i >= D){ s.mode = 'idle'; return; }
+    const [stop, last, before, grow] = plan[D - 1 - i];
+    s.mode = 'wheel'; s.final = d[i]; s.landing = false; s.at = -1; s.speed = 13;
+    s.lockAt = now + (reduced ? 400 + (D - 1 - i) * 600 : stop * 1000);
+    s.cum = [0, reduced ? .1 : last]; if (!reduced) for (let t = before; t > 1 / 13; t *= grow) s.cum.push(s.cum[s.cum.length - 1] + t);
+    s.syms = i ? [...'0123456789'] : [...'0123456789'].slice(0, +String(N)[0] + 1);
+    s.el.classList.add('spinning');
+  });
+  aim(D - 1); startDrone(plan[D - 1][0] - plan[D - 1][1], .15);
+}
+function aim(i){                  // a wheel only shows digits that can still win
+  const can = [...new Set(solo.left.map(n => digitsOf(n)[i]))].sort();
+  if (can.length > 1) slots[i].syms = can;
+}
+function narrow(i){               // a digit is open: every number that no longer fits goes dark on the board
+  const was = solo.left, one = was.length < 2; solo.left = was.filter(n => digitsOf(n)[i] === slots[i].final);
+  const left = new Set(solo.left), c = left.size;
+  for (const n of was) cells[n].className = 'cell ' + (left.has(n) ? 'cand' : 'out');
+  if (!i) return chase('大奖号码 <em>' + solo.n + '</em>', 'The Grand Prize number is ' + solo.n);
+  aim(i - 1);
+  const end = solo.d.slice(i);
+  if (c < 2 || one) chase('尾数 <em>' + end + '</em>，最后一位…', 'Ends in ' + end + '. One digit to go');
+  else if (i > 1) chase('尾数是 <em>' + end + '</em>，还剩 <em>' + c + '</em> 个号码', 'Ends in ' + end + '. ' + c + ' numbers still in');
+  else chase('最后 <em>' + c + '</em> 个号码，谁是大奖？', 'Final ' + c + '. Who wins the Grand Prize?', solo.left);
+}
+function beat(s, v){              // lub-dub
+  punch(.25 + v * .35); tone(62, .28, 'sine', .6 * v, 0, 34); tone(54, .26, 'sine', .42 * v, .2, 32);
+  if (!reduced) s.el.animate([{ translate: '0 0' }, { translate: '0 6px', offset: .25 }, { translate: '0 0', offset: .5 }, { translate: '0 3px', offset: .7 }, { translate: '0 0' }], { duration: 420 });
+}
+const LEAN = [[0, 0], [.28, .03], [.5, .32], [.64, .07], [.9, .46], [1, 1]];   // the last step: leans in, falls back, leans in again, drops
+function lean(q){ let k = 1; while (q > LEAN[k][0]) k++; const [a, y] = LEAN[k - 1], [b, z] = LEAN[k], x = (q - a) / (b - a); return y + (z - y) * (b === 1 ? x * x : x * x * (3 - 2 * x)); }
+function stepWheel(s, i, now){    // returns true while this wheel is the one slowing down
+  const u = (s.lockAt - now) / 1000, top = s.cum.length - 1;
+  if (u <= 0){ if (i === solo.d.length - 1 || slots[i + 1].mode === 'locked') lock(i); return false; }   // always last digit first, even after a stall
+  let j, len, q;                  // j = steps still to go after this one, q = how far this step has come
+  if (u >= s.cum[top]){ const f = (u - s.cum[top]) * 13; j = top + Math.floor(f); q = 1 - f % 1; len = 1 / 13; }
+  else { j = top - 1; while (s.cum[j] > u) j--; len = s.cum[j + 1] - s.cum[j]; q = 1 - (u - s.cum[j]) / len; }
+  const L = s.syms.length, sym = k => s.syms[((s.syms.indexOf(s.final) - k) % L + L) % L];
+  if (j !== s.at){
+    s.at = j; s.num.textContent = sym(j + 1); s.nxt.textContent = sym(j); tick();
+    if (len > .4){
+      beat(s, Math.min(1, .45 + len * .2));
+      if (!i && solo.left.length > 1){                       // the finalists take turns in the light
+        const n = +(sym(j + 1) + solo.d.slice(1)); if (s.scan) s.scan.classList.remove('scan');
+        s.scan = cells[n]; if (s.scan) s.scan.classList.add('scan');
+        for (const c of $('chase').querySelectorAll('i')) c.classList.toggle('on', +c.dataset.n === n);
+      }
+    }
+    if (!j && !reduced){
+      s.landing = true;
+      if (i) riser(len, .28);
+      else {                      // everything goes quiet, only the heartbeat is left, faster and faster
+        stopDrone(); [1000, 1800, 2450, 2980, 3420, 3800].forEach(ms => later(() => { if (s.mode === 'wheel') beat(s, 1); }, ms));
+        later(() => riser(2.3, .4), (len - 2.3) * 1000);
+      }
+    }
+  }
+  const w = Math.min(1, .38 / len), x = Math.max(0, (q - 1 + w) / w), m = Math.min(1, len / .4);
+  const p = !j && !reduced ? lean(q) + Math.sin(now * .045) * .007 : x + (x * x * (3 - 2 * x) - x) * m;
+  putNum(s.num, p, 1, 116); putNum(s.nxt, p - 1, 1, 116);
+  s.reel.style.filter = len < .24 ? 'blur(' + Math.min(4, .3 / len).toFixed(1) + 'px)' : 'none';
+  const slow = u < s.cum[top];
+  if (slow) slotsEl.style.setProperty('--hot', (1.08 + (i ? .06 : .16) * (1 - u / s.cum[top])).toFixed(3));
+  return slow;
+}
 /* One step of one reel. The number in the window (num) rolls down and out while the next one (nxt) rolls in;
    the winning number is always the last to roll in, easing to a stop dead centre. */
 function stepReel(s, dt, due){
@@ -1183,7 +1312,7 @@ function stepReel(s, dt, due){
   return 'roll';
 }
 function timeToLock(s, now){ const c = { ...s }; let t = 0; while (t < 60 && stepReel(c, 1 / 60, now + t * 1000 >= s.lockAt) !== 'lock') t += 1 / 60; return t; }   // lets the riser peak exactly on the hit
-function putNum(el, o, st){ el.style.transform = 'translateY(' + (o * 64).toFixed(2) + 'cqi) rotateX(' + (-o * 58).toFixed(1) + 'deg) scaleY(' + st + ')'; el.style.opacity = Math.max(0, 1 - o * o).toFixed(2); }
+function putNum(el, o, st, h){ el.style.transform = 'translateY(' + (o * (h || 64)).toFixed(2) + 'cqi) rotateX(' + (-o * 58).toFixed(1) + 'deg) scaleY(' + st + ')'; el.style.opacity = Math.max(0, 1 - o * o).toFixed(2); }
 let hotReel = -1;
 function setHot(i){
   if (i === hotReel) return; hotReel = i;
@@ -1193,7 +1322,9 @@ function setHot(i){
 function stepSlots(dt, now){
   let next = -1;
   for (let i = 0; i < K; i++){
-    const s = slots[i]; if (s.mode !== 'spin') continue;
+    const s = slots[i];
+    if (s.mode === 'wheel'){ if (stepWheel(s, i, now)) next = i; continue; }
+    if (s.mode !== 'spin') continue;
     const due = now >= s.lockAt;
     if (!s.rose && now >= s.lockAt - (s.slow ? 0 : 600)){ s.rose = true; riser(Math.max(.4, timeToLock(s, now)), grandNow ? .34 : .22); }
     const did = stepReel(s, dt, due);
@@ -1262,7 +1393,8 @@ function applyMax(){
   if (busy) return back('等这一轮揭晓完再改 · Wait for this round to finish');
   if (!(v >= MIN_N && v <= MAX_N)) return back('请输入 ' + MIN_N + ' 到 ' + MAX_N + ' 之间的数字 · Enter ' + MIN_N + '–' + MAX_N);
   if (v < hi) return back('已经抽出 ' + hi + ' 号，不能比它小 · ' + hi + ' is already drawn');
-  if (v < state.total * K) return back('一共 ' + state.total + ' 轮，至少要 ' + state.total * K + ' 个号码 · ' + state.total + ' rounds need at least ' + state.total * K + ' numbers');
+  const need = needed(state.total);
+  if (v < need) return back('一共 ' + state.total + ' 轮，至少要 ' + need + ' 个号码 · ' + state.total + ' rounds need at least ' + need + ' numbers');
   if (v === N) return;
   if (net.role === 'remote'){ $('maxN').value = N; ask({ t: 'max', v }); return; }
   N = v; state.max = v; save(); buildBoard(); renderLedger(); renderStage(); sendSync();
@@ -1285,7 +1417,7 @@ $('dNo').addEventListener('click', () => $('dlg').close());
 const canUndo = () => state.total > ROUNDS && (state.total - 1 > state.rounds.length || (state.total - 1 === state.rounds.length && isGrand(state.rounds.length)));
 function changePlan(by){
   if (busy) return toast('等这一轮揭晓完 · Wait for this round to finish');
-  if (by > 0 && (state.total >= MAX_R || (state.total + 1) * K > N)) return toast('不能再加了，号码不够 · No numbers left for another round');
+  if (by > 0 && (state.total >= MAX_R || needed(state.total + 1) > N)) return toast('不能再加了，号码不够 · No numbers left for another round');
   if (by < 0 && !canUndo()) return toast('没有可以撤回的轮 · Nothing to undo');
   if (net.role === 'remote'){ if (!net.ok) return toast('还没连上大屏 · Not connected to the big screen'); ask({ t: by > 0 ? 'add' : 'unadd' }); return; }
   state.total += by; save(); hideReveal(); renderLedger(); renderStage(); sendSync();
@@ -1295,7 +1427,7 @@ $('bAdd').addEventListener('click', () => {
   if (busy) return toast('等这一轮揭晓完再加 · Wait for this round to finish');
   const t = state.total;
   $('addText').innerHTML = finished() && state.grands.length
-    ? '大奖已经抽过。加的这一轮会是新的最后一轮，所以也是大奖，再抽 ' + K + ' 个新号码。之前的结果都不变。<br>The Grand Prize was already drawn. The added round becomes the new last round, so it is also a Grand Prize round with ' + K + ' new numbers. Earlier results stay the same.'
+    ? '大奖已经抽过。加的这一轮会是新的最后一轮，所以也是大奖，再抽 1 个新号码。之前的结果都不变。<br>The Grand Prize was already drawn. The added round becomes the new last round, so it is also a Grand Prize round with 1 new number. Earlier results stay the same.'
     : '现在共 ' + t + ' 轮。加了之后变成 ' + (t + 1) + ' 轮，大奖还是最后一轮。<br>' + t + ' rounds now. This makes it ' + (t + 1) + ', and the Grand Prize stays last.';
   $('aUndo').style.display = canUndo() ? '' : 'none';
   $('addDlg').showModal();
