@@ -1012,14 +1012,17 @@ function flyToBoard(n, x, y){     // the winning number leaps from its card into
   c.animate([at(x, y, 1.1, 0), { ...at(x + (tx - x) * .45, Math.min(y, ty) - H * .16, 1.25, 200), offset: .5 }, at(tx, ty, .3, 360)], { duration: 760, easing: 'cubic-bezier(.4,.1,.6,1)' })
     .finished.catch(() => {}).then(() => { c.remove(); if (state.rounds.flat().includes(n)) land(); ring(tx, ty, 42, '#ffffff', 6); burst(tx, ty, 14, 260); });
 }
+function placeKapow(s){
+  const e = s.el, k = s.kapow.style;
+  k.left = e.offsetLeft + e.offsetWidth / 2 + 'px'; k.top = e.offsetTop + e.offsetHeight / 2 + 'px'; k.width = e.offsetWidth * 1.62 + 'px'; k.height = e.offsetHeight * 1.44 + 'px';
+}
 function lock(i){
   const s = slots[i]; s.mode = 'locked';
   s.num.textContent = s.final; restReel(s);
   s.el.classList.remove('spinning', 'empty', 'hot'); s.el.classList.add('locked');
   const r = s.el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   const lastOne = i === K - 1 || slots.slice(i + 1).every(o => o.mode === 'idle');
-  const g = grandNow, k = s.kapow.style;
-  k.left = s.el.offsetLeft + s.el.offsetWidth / 2 + 'px'; k.top = s.el.offsetTop + s.el.offsetHeight / 2 + 'px'; k.width = s.el.offsetWidth * 1.62 + 'px'; k.height = s.el.offsetHeight * 1.44 + 'px';
+  const g = grandNow; placeKapow(s);
   restart(s.kapow, 'on');
   burst(x, y, (lastOne ? 170 : 90) * (g ? 1.6 : 1), (lastOne ? 900 : 680) * (g ? 1.3 : 1), g ? FIRE[i % 2] : GOLDS);
   toss(x, y, lastOne ? 60 : 26, lastOne ? 900 : 620); punch(lastOne ? 1.5 : .9);
@@ -1044,7 +1047,7 @@ function finale(){
   later(() => document.body.classList.remove('celebrate'), g ? 14000 : 6000);
   renderLedger(); restart($('sDrawn'), 'bump'); restart($('sLeft'), 'bump');
   // stay busy until the big screen is up, so a quick second press can't start the next round underneath it
-  later(() => { busy = false; renderStageButton(); showReveal(true); const d = net.pend; net.pend = null; if (d && net.role === 'remote') onNet(d); }, reduced ? 200 : g ? 3500 : 1900);
+  later(() => { busy = false; renderStageButton(); showReveal(true); const d = net.pend; net.pend = null; if (d && net.role === 'remote') onNet(d); if (net.late) sendSync(); }, reduced ? 200 : g ? 3500 : 1900);
 }
 let revealTimers = [];
 function showReveal(party){
@@ -1080,7 +1083,7 @@ function syncReady(){             // idle and rounds left: show only the big but
   }
   document.body.classList.toggle('ready', on);
 }
-addEventListener('resize', () => syncReady());
+addEventListener('resize', () => { syncReady(); slots.forEach(placeKapow); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => syncReady());
 const revealOn = () => $('reveal').classList.contains('on');
 function renderStageButton(){
@@ -1093,7 +1096,7 @@ function renderStageButton(){
 function start(){
   if (busy || revealOn() || finished()) return;
   audio();
-  if (net.role === 'remote'){ if (!net.ok) return toast('还没连上大屏 · Not connected to the big screen'); send({ t: 'draw' }); return; }
+  if (net.role === 'remote'){ if (!net.ok) return toast('还没连上大屏 · Not connected to the big screen'); ask({ t: 'draw' }); return; }
   spinPool = pool(); if (!spinPool.length) return;
   const p = spinPool.slice(), picks = [];
   for (let k = 0; k < K && p.length; k++) picks.push(p.splice(randInt(p.length), 1)[0]);
@@ -1261,7 +1264,7 @@ function applyMax(){
   if (v < hi) return back('已经抽出 ' + hi + ' 号，不能比它小 · ' + hi + ' is already drawn');
   if (v < state.total * K) return back('一共 ' + state.total + ' 轮，至少要 ' + state.total * K + ' 个号码 · ' + state.total + ' rounds need at least ' + state.total * K + ' numbers');
   if (v === N) return;
-  if (net.role === 'remote'){ $('maxN').value = N; send({ t: 'max', v }); return; }
+  if (net.role === 'remote'){ $('maxN').value = N; ask({ t: 'max', v }); return; }
   N = v; state.max = v; save(); buildBoard(); renderLedger(); renderStage(); sendSync();
   toast('现在从 1 到 ' + N + ' 号里抽 · Now drawing from 1–' + N);
 }
@@ -1284,7 +1287,7 @@ function changePlan(by){
   if (busy) return toast('等这一轮揭晓完 · Wait for this round to finish');
   if (by > 0 && (state.total >= MAX_R || (state.total + 1) * K > N)) return toast('不能再加了，号码不够 · No numbers left for another round');
   if (by < 0 && !canUndo()) return toast('没有可以撤回的轮 · Nothing to undo');
-  if (net.role === 'remote'){ if (!net.ok) return toast('还没连上大屏 · Not connected to the big screen'); send({ t: by > 0 ? 'add' : 'unadd' }); return; }
+  if (net.role === 'remote'){ if (!net.ok) return toast('还没连上大屏 · Not connected to the big screen'); ask({ t: by > 0 ? 'add' : 'unadd' }); return; }
   state.total += by; save(); hideReveal(); renderLedger(); renderStage(); sendSync();
   toast(by > 0 ? '已加一轮，现在共 ' + state.total + ' 轮 · Round added, ' + state.total + ' in total' : '已撤回，现在共 ' + state.total + ' 轮 · Undone, ' + state.total + ' in total');
 }
@@ -1301,7 +1304,7 @@ $('aNo').addEventListener('click', () => $('addDlg').close());
 $('aYes').addEventListener('click', () => { $('addDlg').close(); changePlan(1); });
 $('aUndo').addEventListener('click', () => { $('addDlg').close(); changePlan(-1); });
 function doReset(){ state.rounds = []; state.total = ROUNDS; state.grands = []; save(); hideReveal(); renderLedger(); renderStage(); sendSync(); toast('已清空，' + N + ' 个号码回到奖池 · Cleared'); }
-$('dYes').addEventListener('click', () => { $('dlg').close(); if (busy) return toast('等这一轮揭晓完再重置 · Wait for this round to finish'); if (net.role === 'remote') send({ t: 'reset' }); else doReset(); });
+$('dYes').addEventListener('click', () => { $('dlg').close(); if (busy) return toast('等这一轮揭晓完再重置 · Wait for this round to finish'); if (net.role === 'remote') ask({ t: 'reset' }); else doReset(); });
 const title = $('title');
 function paintTitle(){            // each character (or Latin word) becomes its own bouncing letter
   const txt = title.textContent; title.textContent = '';
@@ -1323,22 +1326,36 @@ const NET_KEY = KEY + '-net', RELAY = 'wss://broker.emqx.io:8084/mqtt';
 const net = { role: null, room: '', ok: false, client: null, id: Math.random().toString(36).slice(2, 10) };
 const topic = () => 'bdraw/v1/' + net.room;
 function send(m){ if (!net.role || !net.client) return; m.src = net.id; try{ net.client.publish(topic(), JSON.stringify(m)); }catch(e){} }
-function sendSync(){ if (net.role === 'host') send({ t: 'sync', rounds: state.rounds, max: N, total: state.total, grands: state.grands, reveal: revealOn() }); }
+function ask(m){                  // a remote's command: the big screen must answer, otherwise check again, then reconnect
+  send(m); clearTimeout(net.wait); let tries = 0;
+  const check = () => {
+    if (net.role !== 'remote' || !net.ok) return;
+    if (++tries < 3){ send({ t: 'hello' }); net.wait = setTimeout(check, 2500); return; }
+    toast('大屏没有回应，正在重新连接 · No answer, reconnecting'); connect('remote', net.room);
+  };
+  net.wait = setTimeout(check, 2500);
+}
+function sendSync(){ if (net.role !== 'host') return; if (busy){ net.late = true; return; } net.late = false; send({ t: 'sync', rounds: state.rounds, max: N, total: state.total, grands: state.grands, reveal: revealOn() }); }   // never mid-draw: that would show the numbers early
 function mqttClient(url, id, top, onUp, onDown, onMsg){   // just enough MQTT 3.1.1 over WebSocket: connect, subscribe, publish, ping
   const enc = new TextEncoder(), dec = new TextDecoder();
   const str = x => { const b = enc.encode(x); return [b.length >> 8, b.length & 255, ...b]; };
   const pkt = (h, body) => { const len = []; let n = body.length; do { const d = n % 128; n = Math.floor(n / 128); len.push(n ? d | 128 : d); } while (n); return new Uint8Array([h, ...len, ...body]); };
-  let ws = null, dead = false, ping = 0, retry = 0, buf = new Uint8Array(0), up = false;
+  let ws = null, dead = false, ping = 0, retry = 0, buf = new Uint8Array(0), up = false, pong = true;
   function open(){
     if (dead) return;
     try{ ws = new WebSocket(url, 'mqtt'); }catch(e){ retry = setTimeout(open, 3000); return; }
     const w = ws; w.binaryType = 'arraybuffer'; buf = new Uint8Array(0);
-    w.onopen = () => w.send(pkt(0x10, [...str('MQTT'), 4, 2, 0, 30, ...str(id)]));
+    w.onopen = () => w.send(pkt(0x10, [...str('MQTT'), 4, 2, 0, 90, ...str(id)]));
     w.onmessage = e => { const a = new Uint8Array(e.data), b = new Uint8Array(buf.length + a.length); b.set(buf); b.set(a, buf.length); buf = b; parse(w); };
-    w.onclose = () => { clearInterval(ping); if (up){ up = false; onDown(); } if (!dead) retry = setTimeout(open, 2000); };
-    w.onerror = () => { try{ w.close(); }catch(e){} };
+    w.onclose = w.onerror = () => lost(w);
+  }
+  function lost(w){
+    if (w !== ws) return;
+    ws = null; clearInterval(ping); try{ w.close(); }catch(e){}
+    if (up){ up = false; onDown(); } if (!dead) retry = setTimeout(open, 1500);
   }
   function parse(w){
+    if (w !== ws) return;
     for (;;){
       if (buf.length < 2) return;
       let i = 1, len = 0, mul = 1, d;
@@ -1346,7 +1363,8 @@ function mqttClient(url, id, top, onUp, onDown, onMsg){   // just enough MQTT 3.
       if (buf.length < i + len) return;
       const type = buf[0] >> 4, qos = (buf[0] >> 1) & 3, body = buf.slice(i, i + len); buf = buf.slice(i + len);
       if (type === 2){ if (body[1] === 0) w.send(pkt(0x82, [0, 1, ...str(top), 0])); else w.close(); }
-      else if (type === 9){ up = true; clearInterval(ping); ping = setInterval(() => { try{ w.send(new Uint8Array([0xC0, 0])); }catch(e){} }, 20000); onUp(); }
+      else if (type === 9){ up = pong = true; clearInterval(ping); ping = setInterval(() => { if (!pong) return lost(w); pong = false; try{ w.send(new Uint8Array([0xC0, 0])); }catch(e){ lost(w); } }, 12000); onUp(); }
+      else if (type === 13) pong = true;
       else if (type === 3){ const tl = (body[0] << 8) | body[1]; onMsg(dec.decode(body.subarray(2 + tl + (qos ? 2 : 0)))); }
     }
   }
@@ -1373,16 +1391,21 @@ function onNet(d){
   if (d.t === 'hide') return hideReveal();
   if (d.t === 'show'){ if (!busy) showReveal(false); return; }
   if (net.role === 'host'){
+    if (busy){ if (/^(hello|draw|reset|max|add|unadd)$/.test(d.t)){ net.late = true; send({ t: 'busy' }); } return; }
     if (d.t === 'hello') sendSync();
-    else if (d.t === 'draw') start();
+    else if (d.t === 'draw'){ if (revealOn()) hideReveal(); start(); if (!busy) sendSync(); }
     else if (d.t === 'reset'){ if (!busy) doReset(); }
     else if (d.t === 'add') changePlan(1);
     else if (d.t === 'unadd') changePlan(-1);
     else if (d.t === 'max'){ $('maxN').value = d.v; applyMax(); }
   } else if (net.role === 'remote'){
+    if (/^(sync|round|busy)$/.test(d.t)) clearTimeout(net.wait);
+    if (d.t === 'busy') return busy ? null : toast('大屏还在抽，请等一下 · The big screen is still drawing');
     if (busy){ if (d.t === 'sync' || d.t === 'round') net.pend = d; return; }      // still animating: catch up as soon as this round ends
     if (d.t === 'sync'){
-      takeState(d, false); save(); renderLedger(); renderStage();
+      const sig = () => JSON.stringify([state.rounds, state.total, state.grands, N]), was = sig();
+      takeState(d, false); if (sig() !== was){ save(); renderLedger(); renderStage(); }
+      if (!!d.reveal === revealOn() && sig() === was) return;
       if (d.reveal && state.rounds.length) showReveal(false); else hideReveal();
     } else if (d.t === 'round'){
       const rounds = takeState(d, true), picks = rounds[rounds.length - 1];
@@ -1413,7 +1436,7 @@ function connect(role, room){
   try{ localStorage.setItem(NET_KEY, JSON.stringify({ role, room })); }catch(e){}
   netUI();
   const c = mqttClient(RELAY, 'bd' + net.id + Date.now().toString(36), topic(),
-    () => { if (net.client !== c) return; net.ok = true; netUI(); if (role === 'remote') send({ t: 'hello' }); else sendSync(); },
+    () => { if (net.client !== c) return; net.ok = true; netUI(); if (role === 'remote') ask({ t: 'hello' }); else sendSync(); },
     () => { if (net.client === c){ net.ok = false; netUI(); } },
     txt => { if (net.client !== c) return; let d; try{ d = JSON.parse(txt); }catch(e){ return; } onNet(d); });
   net.client = c;
@@ -1431,6 +1454,7 @@ $('nJoin').addEventListener('click', () => {
   if (busy) return toast('等这一轮揭晓完 · Wait for this round to finish');
   audio(); connect('remote', code); $('net').close();
 });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && net.role === 'remote' && net.ok) ask({ t: 'hello' }); });      // an iPad waking up checks it is still in step
 addEventListener('pointerdown', () => audio(), { passive: true });   // a network-triggered draw can only make sound after one tap on this device
 
 /* ---------- boot ---------- */
