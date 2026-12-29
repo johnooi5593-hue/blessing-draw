@@ -150,7 +150,7 @@ kbd{font-family:var(--body);font-size:12px;border:1px solid var(--line);border-r
 .ledger h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 .board{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
 @media (min-width:1000px){.ledger{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--gold-deep) transparent}}
-@media (min-width:1000px) and (max-height:900px){.board{grid-template-columns:repeat(13,minmax(0,1fr))}.cell{font-size:9.5px;aspect-ratio:1.15}.ledger{overflow-x:hidden}}
+@media (min-width:1000px) and (max-height:1000px){.board{grid-template-columns:repeat(13,minmax(0,1fr))}.cell{font-size:9.5px;aspect-ratio:1.15}.ledger{overflow-x:hidden}}
 .cell{aspect-ratio:1.25;display:grid;place-items:center;border-radius:4px;font-family:var(--body);font-weight:500;font-size:11px;font-variant-numeric:tabular-nums;
   color:rgba(225,212,235,.78);background:rgba(10,5,17,.5);transition:background .4s,color .4s,box-shadow .4s}
 .cell.hit{color:#2a1403;font-weight:700;background:linear-gradient(180deg,#e7c98a,#a87a2c)}
@@ -430,6 +430,25 @@ body.grand .kapow::before{background:var(--gold)}
 
 @media (min-width:1000px){.ledger>.tools{position:sticky;bottom:-18px;z-index:2;margin:auto 0 -18px;padding:10px 0 18px;background:#12133a}}
 
+/* laptop and tablet heights: tighten the panel so the round history is never hidden behind the buttons */
+@media (min-width:1000px){
+  .board{grid-template-columns:repeat(13,minmax(0,1fr))}
+  .cell{font-size:9.5px;aspect-ratio:1.15}
+  .history{flex:0 0 auto;min-height:0;max-height:none;overflow:visible}
+  .ledger{overflow-x:hidden}
+}
+@media (min-width:1000px) and (max-height:1000px){
+  .ledger{gap:8px}
+  .stat{padding:6px 12px}.stat b{font-size:24px}
+  .range input{padding:3px 8px}.range .tool{padding:5px 10px}
+  .board{gap:2px}.cell{aspect-ratio:auto;height:13px;line-height:1}
+  .ledger h2{margin:0}
+  .history{gap:4px}
+  .row{padding:3px 8px}
+  .none{padding:2px;font-size:12px;line-height:1.5}
+  .ledger>.tools{gap:5px;padding-top:6px}.ledger>.tools .tool{padding:5px 4px}
+}
+
 /* big screen: each number slams in on its own burst, then keeps hopping */
 .bn{position:relative;flex:0 0 29.5cqw;font-family:var(--num);font-weight:400;font-size:17.2cqw;line-height:1.1;letter-spacing:.01em}
 .big .bn span{display:block;flex:none;position:relative}
@@ -573,8 +592,8 @@ body.grand .kapow::before{background:var(--gold)}
 
 <script>
 (() => {
-const K = 5, ROUNDS = 4, KEY = 'gala-draw-v1', MIN_N = 20, MAX_N = 999;
-let N = 250;                         // highest number in the pool; changed from the ledger   // round 4 is the grand prize
+const K = 5, ROUNDS = 3, KEY = 'gala-draw-v1', MIN_N = 20, MAX_N = 999;
+let N = 250;                         // highest number in the pool; changed from the ledger   // the last round is the grand prize
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let state = { rounds: [], title: '', sound: true, max: 250 };
@@ -628,7 +647,7 @@ function renderLedger(){
   $('sDrawn').innerHTML = d.size + '<small>/ ' + N + '</small>';
   $('sLeft').textContent = N - d.size;
   const h = $('history');
-  if (!state.rounds.length) h.innerHTML = '<div class="none">还没有开始。一共抽 4 轮，每轮抽出 5 个号码，第 4 轮是大奖。抽中的号码不会再出现。<br>Four rounds, five numbers each. Round 4 is the Grand Prize. A number can only win once.</div>';
+  if (!state.rounds.length) h.innerHTML = '<div class="none">还没有开始。一共抽 ' + ROUNDS + ' 轮，每轮抽出 ' + K + ' 个号码，第 ' + ROUNDS + ' 轮是大奖。抽中的号码不会再出现。<br>' + ROUNDS + ' rounds, ' + K + ' numbers each. Round ' + ROUNDS + ' is the Grand Prize. A number can only win once.</div>';
   else h.innerHTML = state.rounds.map((r, i) => '<div class="row' + (i === state.rounds.length - 1 && document.body.classList.contains('celebrate') ? ' new' : '') + '"><i>' + (i === ROUNDS - 1 ? '大奖 Grand' : '第' + (i + 1) + '轮 R' + (i + 1)) + '</i>' + r.map(n => '<span>' + n + '</span>').join('') + '</div>').reverse().join('');
 }
 function renderStage(){
