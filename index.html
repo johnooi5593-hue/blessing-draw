@@ -489,7 +489,7 @@ body.grand .kapow::before{background:var(--gold)}
 @keyframes charbob{50%{transform:translateY(-.09em) rotate(-3deg) scale(1.05)}}
 .intro-e{position:relative;animation:ribbon .55s 1.3s cubic-bezier(.2,1.6,.35,1) both}
 @keyframes ribbon{from{transform:scaleX(0) rotate(-1.5deg)}to{transform:rotate(-1.5deg)}}
-.intro-k{position:relative}
+.intro-k{position:relative;white-space:nowrap;letter-spacing:.06em}
 .dial+.intro-t{animation-duration:.5s;position:relative}
 .dial{position:absolute;left:50%;top:54%;width:min(74vh,52vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
   background:conic-gradient(var(--ruby) var(--a),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(closest-side,transparent 88%,#000 89%);mask:radial-gradient(closest-side,transparent 88%,#000 89%);animation:dial 1s linear both}
@@ -600,7 +600,7 @@ body.solo.drawing .gowrap,body.solo.drawing .hint{visibility:hidden}
   </div>
 </div>
 
-<div class="intro" id="intro" aria-hidden="true"><div><div class="intro-k">最后一轮，只有一个大奖 · FINAL ROUND, ONE WINNER</div><div id="introT"></div></div></div>
+<div class="intro" id="intro" aria-hidden="true"><div><div class="intro-k">最后一轮，一个大奖 · FINAL ROUND, ONE WINNER</div><div id="introT"></div></div></div>
 
 <dialog id="dlg">
   <h3>重新开始？ Start over?</h3>
