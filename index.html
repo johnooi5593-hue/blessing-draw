@@ -702,7 +702,7 @@ body.host .op{display:none}
 
 <script>
 (() => {
-const K = 5, GK = 1, ROUNDS = 3, MAX_R = 40, KEY = 'gala-draw-v1', MIN_N = 20, MAX_N = 999;
+const K = 5, GK = 1, ROUNDS = 4, MAX_R = 40, KEY = 'gala-draw-v1', MIN_N = 20, MAX_N = 999;
 let N = 250;                         // highest number in the pool; changed from the ledger   // the last round is the grand prize
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -723,7 +723,8 @@ function setPlan(total, grands, extras, played){
   const rows = a => a.filter((r, i) => Number.isInteger(r) && r >= 1 && r <= played && a.indexOf(r) === i);
   state.grands = Array.isArray(grands) ? rows(grands) : played >= ROUNDS ? [ROUNDS] : [];
   state.extras = Array.isArray(extras) ? rows(extras).filter(r => !state.grands.includes(r)) : [];
-  state.total = Math.max(Number.isInteger(total) && total <= MAX_R ? total : 0, ROUNDS + state.extras.length, played);
+  const least = state.grands.length ? 0 : ROUNDS + state.extras.length;      // once a grand prize is drawn the plan stands: a shorter show saved earlier must not grow a second one
+  state.total = Math.max(Number.isInteger(total) && total <= MAX_R ? total : 0, least, played);
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 function load(hot){
