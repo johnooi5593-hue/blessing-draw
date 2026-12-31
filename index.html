@@ -570,7 +570,51 @@ body.remote .rv-tools{display:flex}
 .reveal.two .bn{flex-basis:45cqw}
 .reveal.two .big .bn span{font-size:25cqw}
 .reveal.four .bn{flex-basis:40cqw}
-body.host .op{display:none}
+body.host .op,body.view .op{display:none}
+.ledger>.tools .tool{line-height:1.2}
+.tool>small{display:block;font-size:10px;font-weight:400}
+.scrs{display:grid;gap:10px;margin:14px 0 0}
+.scr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-radius:16px;background:#1c1e58;border:3px solid transparent;text-align:left}
+.scr.half{border-color:var(--ruby)}.scr.on{border-color:var(--gold)}
+.scr b{flex:1 1 170px;font-family:var(--serif-cn);font-weight:400;font-size:19px;color:#fff}
+.scr small{display:block;font:700 12.5px/1.4 var(--display);color:#c9cbff;overflow-wrap:anywhere}
+.scr .tool.main{background:var(--gold);color:#12133a;font-weight:700}
+.scr.half .tool.main{background:var(--ruby);border-color:var(--ruby);animation:throb 1s ease-in-out infinite}
+.prmsg:empty{display:none}.prmsg{color:var(--gold)}
+.prfar{font-size:12.5px;opacity:.85}.prfar b{font-family:var(--num);font-weight:400;font-size:1.35em;color:var(--gold);letter-spacing:.08em}
+/* a page that is only a screen: the show without the controls */
+.vbar,.vwait{display:none}
+body.view{cursor:none}body.view.bar{cursor:auto}
+body.view .ledger>.tools,body.view .ledger>.range,body.view .rv-tools,body.view .screen-foot{display:none !important}
+body.view .app,body.view .reveal{pointer-events:none}
+body.view .vbar{display:flex;gap:8px;position:fixed;right:18px;top:18px;z-index:60;padding:10px;border-radius:999px;background:#12133a;border:3px solid #fff;opacity:0;pointer-events:none;transition:opacity .25s}
+body.view.bar .vbar{opacity:1;pointer-events:auto}
+body.view.waiting .vwait{display:block;position:fixed;left:50%;bottom:7vh;translate:-50% 0;z-index:5;padding:10px 26px;border-radius:999px;background:#12133a;color:#fff;font:700 max(16px,2.2vh) var(--display);white-space:nowrap}
+body.view.waiting .controls,body.view.waiting .ledger{visibility:hidden}
+body.view .ledger{overflow:hidden}
+body.view .board.many{grid-template-columns:repeat(20,minmax(0,1fr));gap:1px}body.view .board.many .cell{height:1.25vh !important;line-height:1.25vh;font-size:.95vh}
+@media (max-aspect-ratio:1/1){          /* a screen standing upright: cards three and two, the board underneath, bigger winning numbers */
+  body.view .app{height:100%;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:2.5vh;padding:3vh 3vw}
+  body.view .stage{justify-content:space-evenly;min-height:0}
+  body.view h1{font-size:min(8vw,6vh)}body.view .round{font-size:min(3.6vw,2.4vh)}
+  body.view .slots{gap:2.4vh 3vw}
+  body.view:not(.solo) .slots:not(.few) .slot{flex-basis:calc((100% - 6vw) / 3);max-width:min(27vw,14.2vh)}
+  body.view.solo .slot{max-width:min(28vw,24vh)}body.view .slots.few .slot{max-width:min(44vw,24vh)}body.view.solo .slots,body.view .slots.few{translate:none;margin:0;flex-wrap:nowrap}
+  body.view .hint{display:none}body.view .intro-k{translate:0 -13vh}
+  body.view .ledger{overflow:hidden}
+  body.view .ledger .board{grid-template-columns:repeat(25,minmax(0,1fr))}
+  body.view .ledger .cell{height:min(2.6vw,1.5vh) !important;line-height:min(2.6vw,1.5vh);font-size:min(1.5vw,1.05vh)}
+  body.view .ledger h2:last-of-type,body.view .history{display:none}
+  body.view .ledger .board.many{grid-template-columns:repeat(40,minmax(0,1fr))}body.view .ledger .board.many .cell{height:.86vh !important;line-height:.86vh;font-size:.66vh}
+  body.view .chase{max-width:92vw}body.view .chase b{font-size:min(5.4vw,3.6vh)}body.view .chase small{font-size:min(2.8vw,2vh)}body.view .chase i{font-size:min(5vw,3.4vh)}
+  body.view .screen{width:100vw;height:100vh;aspect-ratio:auto;gap:3cqw}
+  body.view .screen .screen-head{font-size:6.6cqw}body.view .screen .screen-sub{font-size:4.6cqw}
+  body.view .big{gap:2cqw 3cqw}
+  body.view .big .bn{flex-basis:46cqw}body.view .big .bn,body.view .big .bn span{font-size:26.5cqw}
+  body.view .reveal.one .big .bn{flex-basis:auto;padding:0 5cqw}body.view .reveal.one .big .bn span{font-size:46cqw}
+  body.view .reveal.two .big .bn{flex-basis:84cqw}body.view .reveal.two .big .bn span{font-size:44cqw}
+}
+#prDlg{max-width:min(660px,calc(100vw - 32px))}#prDlg .scr b{flex-basis:200px}.prfar{margin-top:16px !important}
 
 @media (prefers-reduced-motion:reduce){
   .chase.say{animation:none}
@@ -631,7 +675,8 @@ body.host .op{display:none}
       <button class="tool" id="bBig" type="button">大屏 Big Screen</button>
       <button class="tool" id="bFull" type="button">全屏 Fullscreen</button>
       <button class="tool" id="bCopy" type="button">复制 Copy</button>
-      <button class="tool wide" id="bNet" type="button">遥控 Remote</button>
+      <button class="tool" id="bScreen" type="button">投屏 Present</button>
+      <button class="tool" id="bNet" type="button">遥控 Remote</button>
       <button class="tool quart" id="bRe" type="button">重抽<small>Redraw</small></button>
       <button class="tool quart" id="bEx" type="button">补抽<small>Extra</small></button>
       <button class="tool quart" id="bAdd" type="button">加一轮<small>Add round</small></button>
@@ -700,11 +745,25 @@ body.host .op{display:none}
     <input id="nCode" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
     <button class="tool" id="nJoin" type="button">用这台遥控 Join</button>
   </div>
+  <div class="tools"><button class="tool" id="nView" type="button">这台只当屏幕 Use as a screen only</button></div>
   <div class="tools">
     <button class="tool danger" id="nOff" type="button">断开 Disconnect</button>
     <button class="tool" id="nClose" type="button">关闭 Close</button>
   </div>
 </dialog>
+<dialog id="prDlg">
+  <h3>投屏到外面的屏幕 Present</h3>
+  <p>外面的屏幕全屏播放抽奖，没有按钮。你在这台电脑或 iPad 上控制，全部屏幕一起动。<br>Outside screens show the draw full screen, without buttons. You stay in control here or on the iPad.</p>
+  <div class="scrs" id="scrs"></div>
+  <p class="prmsg" id="prMsg" role="status"></p>
+  <p class="prfar" id="prFar"></p>
+  <div class="tools">
+    <button class="tool danger" id="prStop" type="button">全部关闭 Close all</button>
+    <button class="tool" id="prClose" type="button">好 Done</button>
+  </div>
+</dialog>
+<div class="vwait">等主画面… Waiting for the main screen</div>
+<div class="vbar" id="vBar"><button class="tool" id="vFull" type="button">全屏 Fullscreen</button><button class="tool" id="vSound" type="button">音效 Sound: 关 Off</button><button class="tool danger" id="vClose" type="button">关闭 Close</button></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -715,6 +774,12 @@ const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let state = { rounds: [], title: '', sound: true, max: 250, total: ROUNDS, grands: [], extras: [], gone: [] };   // total grows with the add-round button; grands = rounds that were drawn as the grand prize; extras = rows that are extra draws of 1 to 5 numbers, not rounds; gone = [round, number] nobody claimed, replaced by a redraw
 let busy = false, grandNow = false;
+/* ?screen=… makes this page a screen: the same show without any buttons. A six-digit code follows the big screen over
+   the network; anything else is the id of a main page on this computer, followed directly, without internet. */
+const SCREEN = (/[?&]screen=([a-z0-9]{6,20})(?:&|$)/.exec(location.search) || [])[1] || '', VIEW = !!SCREEN, FAR = /^\d{6}$/.test(SCREEN);
+const MAIN = VIEW ? SCREEN : (() => { const k = KEY + '-main', make = () => 'w' + Math.random().toString(36).slice(2, 12); try{ const v = sessionStorage.getItem(k) || make(); sessionStorage.setItem(k, v); return v; }catch(e){ return make(); } })();
+const chan = 'BroadcastChannel' in window && !FAR ? new BroadcastChannel(KEY + '-' + MAIN) : null;
+const tell = m => { if (chan) try{ chan.postMessage(m); }catch(e){} };      // main page → its screens, and back
 const isGrand = r => r <= state.rounds.length ? state.grands.includes(r) : r === state.total;      // r counts from 1; the last round is always the grand prize
 const isExtra = r => state.extras.includes(r);
 const roundNo = r => r - state.extras.filter(x => x < r).length;      // an extra draw takes a row but no round number
@@ -733,7 +798,7 @@ function setPlan(total, grands, extras, played){
   const least = state.grands.length ? 0 : ROUNDS + state.extras.length;      // once a grand prize is drawn the plan stands: a shorter show saved earlier must not grow a second one
   state.total = Math.max(Number.isInteger(total) && total <= MAX_R ? total : 0, least, played);
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function save(){ if (VIEW) return; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 function load(hot){
   let s = null;
   if (hot && Array.isArray(hot.rounds)) s = hot;
@@ -779,7 +844,7 @@ const dimZeros = n => [...digitsOf(n)].forEach((c, i, a) => slots[i].el.classLis
 function restReel(s){ s.reel.style.filter = ''; for (const n of [s.num, s.nxt]) n.style.transform = n.style.opacity = ''; s.nxt.textContent = ''; if (s.scan){ s.scan.classList.remove('scan'); s.scan = null; } }
 let cells = [];
 function buildBoard(){
-  boardEl.textContent = ''; cells = [];
+  boardEl.textContent = ''; cells = []; boardEl.classList.toggle('many', N > 400);
   for (let i = 1; i <= N; i++){
     const c = document.createElement('div'); c.className = 'cell'; c.textContent = i; boardEl.appendChild(c); cells[i] = c;
   }
@@ -1223,7 +1288,7 @@ function finale(){
   later(() => document.body.classList.remove('celebrate'), g ? 14000 : 6000);
   renderLedger(); restart($('sDrawn'), 'bump'); restart($('sLeft'), 'bump');
   // stay busy until the big screen is up, so a quick second press can't start the next round underneath it
-  later(() => { busy = false; renderStageButton(); showReveal(true); const d = net.pend; net.pend = null; if (d && net.role === 'remote') onNet(d); if (net.late) sendSync(); }, reduced ? 200 : g ? 3500 : 1900);
+  later(() => { busy = false; renderStageButton(); showReveal(true); const d = net.pend; net.pend = null; if (d && follows()) onNet(d); if (net.late) sendSync(); if (net.lateView) tellSync(); }, reduced ? 200 : g ? 3500 : 1900);
 }
 let revealTimers = [];
 function showReveal(party){
@@ -1280,7 +1345,7 @@ function start(){
   for (let k = 0, want = isGrand(state.rounds.length + 1) ? GK : K; k < want && p.length; k++) picks.push(p.splice(randInt(p.length), 1)[0]);
   if (isGrand(state.rounds.length + 1)) state.grands.push(state.rounds.length + 1);
   state.rounds.push(picks); save();               // committed before the reveal, so a reload can never redraw them
-  if (net.role === 'host') send({ t: 'round', ...wire() });
+  send({ t: 'round', ...wire() });
   play(picks);
 }
 function redraw(r, nums){         // nobody claimed these: they are retired for good and their places are drawn again
@@ -1293,7 +1358,7 @@ function redraw(r, nums){         // nobody claimed these: they are retired for 
   hideReveal(); spinPool = pool();
   const p = spinPool.slice(), picks = at.map(() => p.splice(randInt(p.length), 1)[0]), re = { r, at, old };
   old.forEach(n => state.gone.push([r, n])); at.forEach((i, k) => { row[i] = picks[k]; }); save();      // committed before the reveal, like every draw
-  if (net.role === 'host') send({ t: 'round', ...wire(), re });
+  send({ t: 'round', ...wire(), re });
   play(picks, re);
 }
 const room = () => Math.min(K, N - needed(state.total));      // numbers an extra draw may take without starving the rounds still to come
@@ -1306,7 +1371,7 @@ function extra(k){                // draws 1 to 5 more numbers on the spot; it i
   hideReveal(); spinPool = pool();
   const p = spinPool.slice(), picks = Array.from({ length: k }, () => p.splice(randInt(p.length), 1)[0]);
   state.rounds.push(picks); state.extras.push(state.rounds.length); state.total++; save();      // committed before the reveal, like every draw
-  if (net.role === 'host') send({ t: 'round', ...wire() });
+  send({ t: 'round', ...wire() });
   play(picks);
 }
 let shown = null;                 // the draw on screen: { picks, re }; re = { r: round, at: places drawn again, old: numbers they replace }
@@ -1553,10 +1618,26 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
+/* A window that is covered or minimised gets no animation frames. The reels still have to finish, or the next draw could
+   never start, so a timer takes over until the frames come back. A worker's timer is not slowed down in the background. */
+function carryOn(){
+  const now = performance.now(); if (now - prev < 250) return;
+  for (let t = prev; t < now;){ const d = Math.min(33, now - t); t += d; stepSlots(d / 1000, t); }
+  prev = now;
+}
+setInterval(carryOn, 250);
+try{ new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),60)'], { type: 'text/javascript' }))).onmessage = carryOn; }catch(e){}
+
 /* ---------- controls ---------- */
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
+function toast(msg){ if (VIEW) return; const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
 $('go').addEventListener('click', start);
+function press(){                 // Space on any of this computer's windows
+  if (document.querySelector('dialog[open]')) return;
+  if (revealOn()){ hideReveal(); send({ t: 'hide' }); } else start();
+}
 addEventListener('keydown', e => {
+  if (VIEW){ if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat){ e.preventDefault(); tell({ t: 'press' }); } else if (e.key === 'f' || e.key === 'F') fullscreen(); return; }
+  if ($('prDlg').open) return;
   if ($('net').open || $('reDlg').open || $('exDlg').open) return;
   if (revealOn()){ if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape'){ e.preventDefault(); hideReveal(); send({ t: 'hide' }); } return; }
   const t = e.target;
@@ -1675,7 +1756,7 @@ function paintTitle(){            // each character (or Latin word) becomes its 
 }
 title.addEventListener('focus', () => { title.textContent = title.textContent; const r = document.createRange(); r.selectNodeContents(title); r.collapse(false); const q = getSelection(); q.removeAllRanges(); q.addRange(r); });
 title.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); title.blur(); } });
-title.addEventListener('blur', () => { const v = title.textContent.trim().slice(0, 40); title.textContent = v || '喜乐大抽奖'; paintTitle(); state.title = v; save(); });
+title.addEventListener('blur', () => { const v = title.textContent.trim().slice(0, 40); title.textContent = v || '喜乐大抽奖'; paintTitle(); state.title = v; save(); if (net.role === 'remote') tellSync(); else sendSync(); });
 title.addEventListener('paste', e => { e.preventDefault(); const v = (e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' '); document.execCommand('insertText', false, v); });
 
 /* ---------- remote control: an iPad drives the big screen ----------
@@ -1685,7 +1766,7 @@ title.addEventListener('paste', e => { e.preventDefault(); const v = (e.clipboar
 const NET_KEY = KEY + '-net', RELAY = 'wss://broker.emqx.io:8084/mqtt';
 const net = { role: null, room: '', ok: false, client: null, id: Math.random().toString(36).slice(2, 10) };
 const topic = () => 'bdraw/v1/' + net.room;
-function send(m){ if (!net.role || !net.client) return; m.src = net.id; try{ net.client.publish(topic(), JSON.stringify(m)); }catch(e){} }
+function send(m){ if (!VIEW) tell(m); if (!net.role || !net.client) return; m.src = net.id; try{ net.client.publish(topic(), JSON.stringify(m)); }catch(e){} }
 function ask(m){                  // a remote's command: the big screen must answer, otherwise check again, then reconnect
   send(m); clearTimeout(net.wait); let tries = 0;
   const check = () => {
@@ -1695,7 +1776,7 @@ function ask(m){                  // a remote's command: the big screen must ans
   };
   net.wait = setTimeout(check, 2500);
 }
-function sendSync(){ if (net.role !== 'host') return; if (busy){ net.late = true; return; } net.late = false; send({ t: 'sync', ...wire(), reveal: revealOn() }); }   // never mid-draw: that would show the numbers early
+function sendSync(){ if (VIEW || net.role === 'remote') return; if (busy){ net.late = true; return; } net.late = false; send({ t: 'sync', ...wire(), reveal: revealOn(), title: state.title }); }   // never mid-draw: that would show the numbers early
 function mqttClient(url, id, top, onUp, onDown, onMsg){   // just enough MQTT 3.1.1 over WebSocket: connect, subscribe, publish, ping
   const enc = new TextEncoder(), dec = new TextDecoder();
   const str = x => { const b = enc.encode(x); return [b.length >> 8, b.length & 255, ...b]; };
@@ -1760,8 +1841,10 @@ function onNet(d){
     else if (d.t === 'add') changePlan(1);
     else if (d.t === 'unadd') changePlan(-1);
     else if (d.t === 'max'){ $('maxN').value = d.v; applyMax(); }
-  } else if (net.role === 'remote'){
+  } else if (follows()){
     if (/^(sync|round|busy)$/.test(d.t)) clearTimeout(net.wait);
+    if (VIEW && /^(sync|round)$/.test(d.t)) document.body.classList.remove('waiting');
+    if (VIEW && typeof d.title === 'string' && d.title !== state.title){ state.title = d.title.slice(0, 40); title.textContent = state.title || '喜乐大抽奖'; paintTitle(); }
     if (d.t === 'busy') return busy ? null : toast('大屏还在抽，请等一下 · The big screen is still drawing');
     if (busy){ if (d.t === 'sync' || d.t === 'round') net.pend = d; return; }      // still animating: catch up as soon as this round ends
     if (d.t === 'sync'){
@@ -1786,8 +1869,8 @@ function netUI(){
   document.body.classList.toggle('remote', net.role === 'remote'); document.body.classList.toggle('host', net.role === 'host');
   const b = $('bNet'), on = !!net.role;
   b.classList.toggle('live', on && net.ok); b.classList.toggle('down', on && !net.ok);
-  const who = net.role === 'host' ? '大屏 Big screen' : '遥控器 Remote';
-  b.textContent = on ? who + ' · ' + net.room + (net.ok ? ' · 已连接 On' : ' · 连接中…') : '遥控 Remote';
+  const who = net.role === 'host' ? ['大屏', 'Big screen'] : ['遥控器', 'Remote'];
+  b.innerHTML = on ? who[0] + ' ' + net.room + '<small>' + who[1] + (net.ok ? ' · 已连接 On' : ' · 连接中…') + '</small>' : '遥控 Remote';
   $('netState').innerHTML = !on ? '未连接 · Not connected'
     : net.role === 'host' ? '这台是大屏，在 iPad 上输入这个代码<br>This is the big screen. Enter this code on the iPad<b>' + net.room + '</b>' + (net.ok ? '已连接 · Connected' : '连接中… Connecting')
     : '这台是遥控器 · This device is the remote<b>' + net.room + '</b>' + (net.ok ? '已连接 · Connected' : '连接中… Connecting');
@@ -1796,19 +1879,103 @@ function netUI(){
 function disconnect(){
   if (net.client){ try{ net.client.end(); }catch(e){} }
   net.client = null; net.role = null; net.room = ''; net.ok = false;
-  try{ localStorage.removeItem(NET_KEY); }catch(e){}
+  if (!VIEW) try{ localStorage.removeItem(NET_KEY); }catch(e){}
   netUI();
 }
 function connect(role, room){
   disconnect(); net.role = role; net.room = room;
-  try{ localStorage.setItem(NET_KEY, JSON.stringify({ role, room })); }catch(e){}
+  if (!VIEW) try{ localStorage.setItem(NET_KEY, JSON.stringify({ role, room })); }catch(e){}
   netUI();
   const c = mqttClient(RELAY, 'bd' + net.id + Date.now().toString(36), topic(),
     () => { if (net.client !== c) return; net.ok = true; netUI(); if (role === 'remote') ask({ t: 'hello' }); else sendSync(); },
     () => { if (net.client === c){ net.ok = false; netUI(); } },
-    txt => { if (net.client !== c) return; let d; try{ d = JSON.parse(txt); }catch(e){ return; } onNet(d); });
+    txt => { if (net.client !== c) return; let d; try{ d = JSON.parse(txt); }catch(e){ return; } if (d && d.src !== net.id && (/^(show|hide)$/.test(d.t) || (role === 'remote' && /^(sync|round)$/.test(d.t)))) tell(d); onNet(d); });
   net.client = c;
 }
+/* ---------- more screens ---------- */
+const follows = () => VIEW || net.role === 'remote';      // plays what another page has drawn
+function tellSync(){ if (busy){ net.lateView = true; return; } net.lateView = false; tell({ t: 'sync', ...wire(), reveal: revealOn(), title: state.title }); }
+const views = new Map(), wins = new Map();                // screens that answered (id → full screen?), windows opened from here (place → window)
+let monitors = null;
+const isFull = w => { try{ return !!w.document.fullscreenElement; }catch(e){ return false; } };
+const sideOf = (m, c) => m.left >= c.left + c.width ? '右边 Right' : m.left + m.width <= c.left ? '左边 Left' : m.top + m.height <= c.top ? '上面 Above' : '下面 Below';      // where it sits, seen from this screen
+const placeOf = m => m ? [m.left, m.top, m.width, m.height].join('_') : 'free';
+function rollCall(){ views.clear(); tell({ t: 'ping' }); screensUI(); }
+function screensUI(){
+  for (const [k, w] of wins) if (w.closed) wins.delete(k);
+  const n = Math.max(views.size, wins.size), b = $('bScreen');
+  b.innerHTML = n ? '投屏中<small>Presenting · ' + n + '</small>' : '投屏 Present'; b.classList.toggle('live', n > 0);
+  if (!$('prDlg').open) return;
+  const out = monitors ? monitors.screens.filter(m => m !== monitors.currentScreen).sort((a, b) => a.left - b.left || a.top - b.top) : [];
+  const rows = out.map((m, i) => [m, '屏幕 Screen ' + (i + 2), '在' + sideOf(m, monitors.currentScreen) + ' · ' + (m.label ? m.label + ' · ' : '') + Math.round(m.width * m.devicePixelRatio) + ' × ' + Math.round(m.height * m.devicePixelRatio)]);
+  if ((!rows.length || wins.has('free')) && (monitors || !matchMedia('(pointer:coarse)').matches)) rows.push([null, '新窗口 New window', '拖到外面的屏幕，再点它一下 · Drag it over, then click it']);
+  const key = JSON.stringify(rows.map(([m, a, b]) => { const w = wins.get(placeOf(m)); return [a, b, w ? isFull(w) : -1]; }));
+  if (key !== screensUI.key){
+    screensUI.key = key; $('scrs').textContent = '';
+    for (const [m, name, info] of rows){
+      const w = wins.get(placeOf(m)), full = w && isFull(w), row = document.createElement('div'), b2 = document.createElement('b'), sm = document.createElement('small');
+      row.className = 'scr' + (full ? ' on' : w ? ' half' : ''); b2.textContent = name; sm.textContent = full ? '全屏播放中 · Full screen' : w && m ? '窗口已打开，再按「全屏」 · Open. Now press Full screen' : info; b2.append(sm); row.append(b2);
+      const add = (txt, cls, fn) => { const q = document.createElement('button'); q.type = 'button'; q.className = 'tool' + cls; q.textContent = txt; q.addEventListener('click', fn); row.append(q); };
+      if (!w) add('投屏 Present', ' main', () => present(m)); else { if (!full) add('全屏 Full screen', ' main', () => goFull(w)); add('关闭 Close', ' danger', () => { w.close(); setTimeout(rollCall, 300); }); }
+      $('scrs').append(row);
+    }
+  }
+  $('prFar').innerHTML = '另一台电脑或电视：打开同一个网址，按「遥控」，输入代码' + (net.room ? ' <b>' + net.room + '</b>' : '') + '，再按「这台只当屏幕」。' + (net.room ? '' : '代码在这台按「遥控」→「这台是大屏」就有。') + '<br>Another computer or TV: open the same address, press Remote, enter the code' + (net.room ? '' : ' (Remote → This is the big screen)') + ', then “Use as a screen only”.';
+  $('prStop').style.display = n ? '' : 'none';
+}
+function present(m){
+  const f = m ? 'left=' + m.availLeft + ',top=' + m.availTop + ',width=' + m.availWidth + ',height=' + m.availHeight : 'width=1280,height=720';
+  const w = window.open(location.pathname + '?screen=' + MAIN, 'bdraw' + placeOf(m), 'popup,' + f);
+  if (!w){ $('prMsg').textContent = '浏览器挡住了新窗口。请在地址栏允许弹出窗口，再按一次。 The browser blocked the window. Allow pop-ups for this page, then try again.'; return; }
+  wins.set(placeOf(m), w); $('prMsg').textContent = m ? '' : '把新窗口拖到外面的屏幕，再点它一下，就会全屏。 Drag the new window to the outside screen and click it once.'; screensUI();
+}
+function goFull(w){               // a browser only allows full screen right after a click: pass this click on to the other window
+  try{ w.postMessage('bdraw-full', { targetOrigin: location.origin, delegate: 'fullscreen' }); }catch(e){}
+  setTimeout(() => { screensUI(); if (!w.closed && !isFull(w)) $('prMsg').textContent = '请直接点一下外面的屏幕，就会全屏。 Click once on the outside screen itself.'; else $('prMsg').textContent = ''; }, 1200);
+}
+$('bScreen').addEventListener('click', async () => {
+  $('prMsg').textContent = ''; screensUI.key = ''; $('prDlg').showModal(); rollCall();
+  if (!('getScreenDetails' in window)) return;
+  if (!monitors) $('prMsg').textContent = '浏览器问「管理所有显示屏上的窗口」时，请按允许。 If the browser asks to manage windows on all displays, choose Allow.';
+  try{ monitors = await getScreenDetails(); monitors.onscreenschange = monitors.oncurrentscreenchange = screensUI; }catch(e){ monitors = null; }
+  $('prMsg').textContent = !monitors ? '没有允许，所以要自己把窗口拖过去。 Not allowed, so drag the window over yourself.'
+    : monitors.screens.length < 2 ? '只找到一个屏幕。先接上投影机或电视，再按 Win + P 选「扩展」。 Only one screen found. Connect the projector or TV, press Win + P and choose Extend.' : '';
+  screensUI();
+});
+setInterval(() => { if ($('prDlg').open || wins.size) screensUI(); }, 500);
+$('prClose').addEventListener('click', () => $('prDlg').close());
+$('prStop').addEventListener('click', () => { tell({ t: 'close' }); for (const w of wins.values()) w.close(); setTimeout(rollCall, 300); });
+$('nView').addEventListener('click', () => {
+  const code = $('nCode').value.replace(/\D/g, '');
+  if (code.length !== 6) return toast('请输入大屏上的 6 位代码 · Enter the 6-digit code');
+  location.href = location.pathname + '?screen=' + code;
+});
+const viewId = net.id, report = () => tell({ t: 'state', id: viewId, full: !!document.fullscreenElement });
+if (chan) chan.onmessage = e => {
+  const d = e.data; if (!d) return;
+  if (VIEW){ if (d.t === 'ping') report(); else if (d.t === 'close') window.close(); else onNet(d); return; }
+  if (d.t === 'hello' || d.t === 'state'){ views.set(d.id, !!d.full); screensUI(); if (d.t === 'hello') tellSync(); }
+  else if (d.t === 'bye'){ views.delete(d.id); screensUI(); }
+  else if (d.t === 'press') press();
+};
+let awake = null;
+async function stayAwake(){ if (document.hidden || !(VIEW || net.role || views.size) || (awake && !awake.released)) return; try{ awake = await navigator.wakeLock.request('screen'); }catch(e){} }      // no screen saver in the middle of the show
+setInterval(stayAwake, 5000);
+function bootView(){
+  state.sound = false; title.contentEditable = 'false'; document.body.classList.add('view', 'waiting');
+  const el = document.documentElement, full = () => { if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {}); };
+  addEventListener('message', e => { if (e.origin === location.origin && e.data === 'bdraw-full') full(); });
+  let hide = 0; const bar = () => { document.body.classList.add('bar'); clearTimeout(hide); hide = setTimeout(() => document.body.classList.remove('bar'), 2500); };
+  addEventListener('pointermove', bar); addEventListener('pointerdown', e => { bar(); if (!e.target.closest('.vbar')) full(); }); addEventListener('click', e => { if (!e.target.closest('.vbar')) full(); });
+  document.addEventListener('fullscreenchange', () => { $('vFull').textContent = document.fullscreenElement ? '离开全屏 Exit' : '全屏 Fullscreen'; report(); });
+  $('vFull').addEventListener('click', fullscreen);
+  $('vSound').addEventListener('click', () => { state.sound = !state.sound; if (!state.sound) stopDrone(); else { audio(); tone(880, .3, 'sine', .15); } $('vSound').textContent = '音效 Sound: ' + (state.sound ? '开 On' : '关 Off'); });
+  $('vClose').addEventListener('click', () => { if (FAR) location.href = location.pathname; else window.close(); });
+  if (FAR) return connect('remote', SCREEN);
+  addEventListener('pagehide', () => tell({ t: 'bye', id: viewId }));
+  const hello = () => { if (!document.body.classList.contains('waiting')) return clearInterval(again); tell({ t: 'hello', id: viewId, full: !!document.fullscreenElement }); }, again = setInterval(hello, 1500); hello();
+}
+
 $('bNet').addEventListener('click', () => { netUI(); $('net').showModal(); });
 $('nClose').addEventListener('click', () => $('net').close());
 $('nOff').addEventListener('click', disconnect);
@@ -1827,11 +1994,13 @@ addEventListener('pointerdown', () => audio(), { passive: true });   // a networ
 
 /* ---------- boot ---------- */
 function boot(hot){
-  load(hot); buildBoard();
+  if (!VIEW) load(hot); buildBoard();
   if (state.title) title.textContent = state.title;
   paintTitle();
   soundLabel(); renderLedger(); renderStage(); netUI();
   requestAnimationFrame(frame);
+  if (VIEW) return bootView();
+  tellSync(); rollCall();                              // after a reload the open screens fall in line again
   try{ const n = JSON.parse(localStorage.getItem(NET_KEY)); if (n && (n.role === 'host' || n.role === 'remote') && /^\d{6}$/.test(n.room)) connect(n.role, n.room); }catch(e){}
 }
 const hot = window.claude && window.claude.hot;
