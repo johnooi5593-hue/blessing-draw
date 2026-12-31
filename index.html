@@ -421,6 +421,13 @@ body.grand .kapow::before{background:var(--gold)}
 @keyframes kaidle{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05) rotate(2.5deg)}}
 
 /* ledger: the reels scan the board, winners fly into it */
+.oops{position:absolute;z-index:6;display:none;container-type:inline-size;aspect-ratio:1.55;translate:-50% -68%;place-content:center;text-align:center;pointer-events:none;color:#12133a;filter:drop-shadow(7px 8px 0 #12133a)}
+.oops.on{display:grid;animation:oops 1.7s cubic-bezier(.3,.8,.4,1) both}
+.oops::before,.oops::after{content:"";position:absolute;inset:0;z-index:-1;background:#12133a;clip-path:var(--kapow)}
+.oops::after{inset:4%;background:var(--gold)}
+.oops b{font-family:var(--serif-cn);font-weight:400;font-size:22cqi;line-height:1.1;color:#fff;-webkit-text-stroke:.16em #12133a;paint-order:stroke fill;margin-right:-.2em}
+.oops small{font-family:var(--display);font-weight:900;font-size:9cqi;line-height:1.1;letter-spacing:.04em}
+@keyframes oops{0%{transform:scale(.1) rotate(-40deg)}13%{transform:scale(1.3) rotate(9deg)}22%{transform:scale(.92) rotate(-7deg)}30%{transform:scale(1.05) rotate(-3deg)}40%,48%,56%,64%{transform:rotate(-7deg)}44%,52%,60%,68%{transform:rotate(1deg)}84%{transform:rotate(-4deg);opacity:1}100%{transform:translateY(-40%) scale(.5) rotate(14deg);opacity:0}}
 .cell.scan{background:var(--ruby);color:#12133a;transition:none}
 .chip{position:fixed;left:0;top:0;z-index:5;pointer-events:none;width:76px;height:76px;margin:-38px 0 0 -38px;display:grid;place-items:center;border-radius:50%;background:var(--ruby);border:4px solid #fff;box-shadow:4px 5px 0 #12133a;color:#fff;font:400 32px var(--num)}
 .row.new{animation:rowin .6s cubic-bezier(.2,1.5,.3,1)}
@@ -760,6 +767,7 @@ for (let i = 0; i < K; i++){
   slotsEl.appendChild(el);
   slots.push({ el, ord: el.querySelector('.ord'), reel: el.querySelector('.reel'), num: el.querySelector('.num'), nxt: el.querySelector('.nxt'), mode: 'idle', p: 0, speed: 0, final: 0, lockAt: 0 });
 }
+slotsEl.insertAdjacentHTML('beforeend', '<div class="oops" id="oops" aria-hidden="true"><b>哎呀！</b><small>OOPS!</small></div>');
 slots.forEach(s => { s.kapow = document.createElement('i'); s.kapow.className = 'kapow'; s.kapow.setAttribute('aria-hidden', 'true'); slotsEl.appendChild(s.kapow); });   // after the cards, so nth-child tilts stay put
 const digitsOf = n => String(n).padStart(String(N).length, '0');
 function setSolo(on, count){      // the grand prize shows one big card per digit; other draws show one card per number
@@ -913,6 +921,15 @@ function fanfare(k){                                      // ta-ta-ta TAAA: horn
   boom(.8, 1.05); crash(.34, 1.05, 3);
   [C5, E5, G5, C5 * 2, E5 * 2, G5 * 2, C5 * 4].forEach((f, i) => tone(f * 2, .6, 'sine', .06, 1.1 + i * .07, null, true));
   [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => tone(120, .2, 'sine', .22, 1.9 + i * .11, 70));     // timpani roll under the held chord
+}
+function creak(s){                                        // the false number starts to give way
+  tone(170, .4, 'sawtooth', .05, 0, 290); noise(.4, .07, 0, 'bandpass', 700, 1700, 7);
+  s.reel.animate([{ transform: 'none' }, { transform: 'translate(-3%,2%) rotate(-3deg)', offset: .2 }, { transform: 'translate(3%,4%) rotate(3deg)', offset: .4 }, { transform: 'translate(-3%,7%) rotate(-4deg)', offset: .65 }, { transform: 'translate(2%,11%) rotate(3deg)' }], { duration: 420, easing: 'ease-in' });
+}
+function oopsSound(){                                     // record scratch, a slide down, then wah-wah-waah
+  noise(.09, .3, 0, 'bandpass', 900, 5200, 2.5); noise(.13, .28, .1, 'bandpass', 5200, 600, 2.5);
+  tone(920, .55, 'triangle', .2, .06, 150, true); boom(.55, .06);
+  brass(311, .2, .1, .3); brass(293.7, .2, .1, .52); brass(277.2, .62, .11, .74); brass(138.6, .62, .09, .74);
 }
 function whoosh(){ noise(.45, .16, 0, 'bandpass', 500, 4200, 1.1); }
 function pop(){ noise(.14, .05, 0, 'bandpass', 900 + Math.random() * 2500, null, 1.6); for (let i = 0; i < 5; i++) noise(.03, .03, .12 + Math.random() * .45, 'highpass', 5000); }
@@ -1141,25 +1158,56 @@ function placeKapow(s){
   const e = s.el, k = s.kapow.style;
   k.left = e.offsetLeft + e.offsetWidth / 2 + 'px'; k.top = e.offsetTop + e.offsetHeight / 2 + 'px'; k.width = e.offsetWidth * 1.62 + 'px'; k.height = e.offsetHeight * 1.44 + 'px';
 }
-function lock(i){
-  const s = slots[i]; s.mode = 'locked';
+function slam(i, lastOne){          // a card stops: everything the audience sees and hears at that moment
+  const s = slots[i], one = solo, g = grandNow;
   s.num.textContent = s.final; restReel(s);
   s.el.classList.remove('spinning', 'empty', 'hot'); s.el.classList.add('locked');
   const r = s.el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-  const one = solo, lastOne = one ? i === 0 : !slots.some(o => o.mode === 'spin');
-  const g = grandNow; placeKapow(s);
+  placeKapow(s);
   restart(s.kapow, 'on');
   burst(x, y, (lastOne ? 170 : 90) * (g ? 1.6 : 1), (lastOne ? 900 : 680) * (g ? 1.3 : 1), g ? FIRE[i % 2] : GOLDS);
   toss(x, y, lastOne ? 60 : 26, lastOne ? 900 : 620); punch(lastOne ? 1.5 : .9);
   ring(x, y, r.height * (lastOne ? 1.7 : 1.05), '#ffffff', 24); ring(x, y, r.height * (lastOne ? 1.25 : .8), g ? '#6df2b0' : '#ff4fd0', 16, .09);
   flash(x, y, g ? (lastOne ? 1 : .75) : lastOne ? .85 : .5); shake((lastOne ? 16 : 8) * (g ? 2.2 : 1)); lockSound(one ? one.d.length - i : i, g, lastOne);
   slots.forEach((o, j) => { if (j !== i && o.mode !== 'idle') o.el.animate([{ translate: '0 0' }, { translate: (j < i ? -14 : 14) + 'px 0', offset: .25 }, { translate: '0 0' }], { duration: 480, easing: 'ease-out' }); });   // neighbours recoil
+  return [x, r.top];
+}
+function lock(i){
+  const s = slots[i]; s.mode = 'locked';
+  const one = solo, g = grandNow, lastOne = one ? i === 0 : !slots.some(o => o.mode === 'spin'), [x, top] = slam(i, lastOne);
   if (g && lastOne) slots.filter(o => o.mode === 'locked').forEach((o, j) => { const q = o.el.getBoundingClientRect(), a = q.left + q.width / 2, b = q.top + q.height / 2; later(() => { burst(a, b, 100, 860, FIRE[j % FIRE.length]); ring(a, b, q.height, FIRE[j % FIRE.length][0], 18); punch(1); }, 120 + j * 110); });
   if (one) narrow(i);
   if (one && lastOne && !reduced){ cannons(120); later(() => { boom(1); crash(.35, 0, 2.5); flash(W / 2, H / 2, .9); shake(26); fireworks(6, 1200); }, 420); }
-  if (!one) later(() => flyToBoard(s.final, x, r.top), reduced ? 0 : 420);
-  else if (lastOne) later(() => { dimZeros(one.n); flyToBoard(one.n, W > 999 ? W * .35 : W / 2, r.top); }, reduced ? 0 : 900);
+  if (!one) later(() => flyToBoard(s.final, x, top), reduced ? 0 : 420);
+  else if (lastOne) later(() => { dimZeros(one.n); flyToBoard(one.n, W > 999 ? W * .35 : W / 2, top); }, reduced ? 0 : 900);
   if (lastOne) finaleAt = performance.now() + (reduced ? 100 : one ? 2300 : 1200);
+}
+/* False hope, in the five-number rounds only: one card stops dead on a number that has not won, holds it, slips, and
+   rolls on to the real one. The winners are drawn and saved before anything moves, so this is only show. Which card and
+   which number follow from the saved result, so the big screen and the remote play the same trick. A false number stays
+   in the pool and can still win later. */
+const HOLD = 2100;                // how long the false number stands (ms)
+function falseStop(picks, grand){
+  const r = state.rounds.length, no = roundNo(r);
+  if (reduced || grand || shown.re || isExtra(r) || picks.length < K) return null;
+  const others = spinPool.filter(n => !picks.includes(n)); if (!others.length) return null;
+  return { k: 2 + (state.rounds[0][0] + no) % 3, n: others[picks.reduce((h, n) => (h * 31 + n) >>> 0, no) % others.length] };      // third, fourth or fifth card, another one every round
+}
+function tease(i, now){
+  const s = slots[i]; s.mode = 'tease'; s.until = now + HOLD; s.shook = false;
+  slam(i, !slots.some(o => o.mode === 'spin')); stopDrone();
+  s.scan = cells[s.final]; if (s.scan) s.scan.classList.add('scan');
+}
+function slip(i, now){
+  const s = slots[i], more = slots.filter(o => o.mode === 'spin').length;
+  Object.assign(s, { mode: 'spin', final: s.real, fake: false, fooled: true, landing: false, rose: false, p: 0, hold: 0, speed: 12, decel: 5, minSpeed: 1.9, land: 1.9, holdFor: .4, lockAt: now });
+  if (s.scan){ s.scan.classList.remove('scan'); s.scan = null; }
+  s.nxt.textContent = any(spinPool); s.el.classList.remove('locked'); s.el.classList.add('spinning');
+  s.kapow.classList.remove('on'); s.kapow.animate([{ transform: 'translate(-50%,-50%) scale(1)' }, { transform: 'translate(-50%,-50%) scale(0) rotate(50deg)' }], { duration: 260, easing: 'ease-in' });
+  const e = s.el, o = $('oops'), r = e.getBoundingClientRect();
+  o.style.width = e.offsetWidth * 1.4 + 'px'; o.style.left = e.offsetLeft + e.offsetWidth / 2 + 'px'; o.style.top = e.offsetTop + e.offsetHeight * .03 + 'px'; restart(o, 'on'); later(() => o.classList.remove('on'), 1700);
+  ring(r.left + r.width / 2, r.top + r.height / 2, r.height, '#ffe14d', 20); punch(1.2); shake(14); oopsSound();
+  startDrone(3.6 + (more ? more * 1.05 + 2.4 : 0), .09);
 }
 function finale(){
   const g = grandNow; grandNow = false; solo = null;
@@ -1328,7 +1376,7 @@ function spin(picks, grand, at){  // at = which cards spin; everything else stay
   if (document.body.classList.contains('solo')) return spinSolo(picks[0]);
   grandNow = grand;
   document.body.classList.add('drawing'); deal();
-  const now = performance.now(), gap = reduced ? 300 : grand ? 5000 : 1050, lead = reduced ? 300 : grand ? 5000 : 2300;
+  const now = performance.now(), gap = reduced ? 300 : grand ? 5000 : 1050, lead = reduced ? 300 : grand ? 5000 : 2300, trick = falseStop(picks, grand);
   slots.forEach((s, i) => {
     if (s.mode === 'locked') return;
     const k = at ? at.indexOf(i) : i;
@@ -1339,6 +1387,9 @@ function spin(picks, grand, at){  // at = which cards spin; everything else stay
     s.lockAt = now + lead + k * gap; s.slow = !reduced && (grand || lastS); s.hold = 0; s.rose = false;
     s.decel = grand ? (lastS ? 1.6 : 3.2) : 7; s.holdFor = grand ? (lastS ? 5 : 1.4) : .6;
     s.minSpeed = grand ? (lastS ? 1.1 : 1.6) : 2.1;   // grand prize: every reel crawls before it stops, the last one longest
+    s.fake = !!trick && k === trick.k; s.fooled = false; s.real = s.final;
+    if (s.fake){ s.final = trick.n; s.slow = true; }
+    else if (trick && k > trick.k) s.lockAt = Infinity;      // the cards after the false stop wait until it is settled
     s.land = s.slow ? s.minSpeed : 6;                 // speed at which the winning number itself rolls in
     s.el.classList.add('spinning');
   });
@@ -1450,11 +1501,20 @@ function stepSlots(dt, now){
   for (let i = 0; i < K; i++){
     const s = slots[i];
     if (s.mode === 'wheel'){ if (stepWheel(s, i, now)) next = i; continue; }
+    if (s.mode === 'tease'){
+      if (now >= s.until){ slip(i, now); next = i; }
+      else if (!s.shook && now >= s.until - 420){ s.shook = true; creak(s); }
+      continue;
+    }
     if (s.mode !== 'spin') continue;
     const due = now >= s.lockAt;
     if (!s.rose && now >= s.lockAt - (s.slow ? 0 : 600)){ s.rose = true; riser(Math.max(.4, timeToLock(s, now)), grandNow ? .34 : .22); }
     const did = stepReel(s, dt, due);
-    if (did === 'lock'){ lock(i); continue; }
+    if (did === 'lock'){
+      if (s.fake){ tease(i, now); continue; }
+      lock(i); if (s.fooled) slots.forEach((o, j) => { if (o.mode === 'spin' && j > i) o.lockAt = now + (j - i) * 1050; });
+      continue;
+    }
     if (did){
       const n = did === 'land' ? s.final : any(spinPool);
       s.num.textContent = s.nxt.textContent; s.nxt.textContent = n; tick();
